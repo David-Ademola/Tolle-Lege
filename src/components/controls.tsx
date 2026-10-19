@@ -155,7 +155,9 @@ export function Button({
 
 export function Card({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
-  return <View style={[styles.card, { backgroundColor: colors.parchment2, borderColor: colors.hairline }]}>{children}</View>;
+  return (
+    <View style={[styles.card, { backgroundColor: colors.parchment2, borderColor: colors.hairline }]}>{children}</View>
+  );
 }
 
 export const weekdayNames = DAY_NAMES;
@@ -164,11 +166,25 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   grow: { flex: 1 },
-  chip: { borderWidth: 1, borderRadius: 4, paddingHorizontal: 14, paddingVertical: 6, minHeight: 36, justifyContent: 'center' },
+  chip: {
+    borderWidth: 1,
+    borderRadius: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    minHeight: 36,
+    justifyContent: 'center',
+  },
   stepRow: { minHeight: 48 },
   stepBtn: { width: 40, height: 40, borderWidth: 1, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   stepValue: { minWidth: 56, textAlign: 'center' },
   day: { flex: 1, height: 40, borderWidth: 1, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   card: { borderWidth: 1, borderRadius: 6, padding: 16 },
-  button: { borderWidth: 1, borderRadius: 4, paddingVertical: 12, paddingHorizontal: 18, minHeight: 48, justifyContent: 'center' },
+  button: {
+    borderWidth: 1,
+    borderRadius: 4,
+    paddingVertical: 12,
+    paddingHorizontal: 18,
+    minHeight: 48,
+    justifyContent: 'center',
+  },
 });

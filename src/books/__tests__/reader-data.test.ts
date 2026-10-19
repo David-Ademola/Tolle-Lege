@@ -47,7 +47,14 @@ describe('reader data', () => {
 
   it('lists bookmarks newest first and drops them with their book', async () => {
     const id = await importBook(['A sentence to keep.']);
-    addBookmark({ bookId: 'dei-verbum', para: 3, sectionIdx: 2, paraIdx: 0, charStart: 0, text: 'God, who through the Word…' });
+    addBookmark({
+      bookId: 'dei-verbum',
+      para: 3,
+      sectionIdx: 2,
+      paraIdx: 0,
+      charStart: 0,
+      text: 'God, who through the Word…',
+    });
     addBookmark({ bookId: id, para: 0, sectionIdx: 0, paraIdx: 0, charStart: 2, text: 'sentence to keep.' });
     expect(listBookmarks().map((b) => b.bookId)).toEqual([id, 'dei-verbum']);
     await removeBook(id);

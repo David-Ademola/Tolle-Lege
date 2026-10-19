@@ -39,7 +39,9 @@ export default function ImportScreen() {
   const { colors } = useTheme();
   const kind = kindOf(name ?? '', mimeType);
   const [status, setStatus] = useState<ImportStatus>(
-    kind ? { phase: 'opening' } : { phase: 'error', message: 'Formation Reader can import PDF, EPUB, TXT and MD files.' },
+    kind
+      ? { phase: 'opening' }
+      : { phase: 'error', message: 'Formation Reader can import PDF, EPUB, TXT and MD files.' },
   );
   const web = useRef<WebViewHandle>(null);
   const job = useRef<ImportJob | null>(null);
@@ -48,7 +50,11 @@ export default function ImportScreen() {
 
   useEffect(() => {
     if (!kind || !uri) return;
-    const current = new ImportJob({ uri, name: name ?? 'Untitled', kind }, (js) => web.current?.injectJavaScript(js), setStatus);
+    const current = new ImportJob(
+      { uri, name: name ?? 'Untitled', kind },
+      (js) => web.current?.injectJavaScript(js),
+      setStatus,
+    );
     job.current = current;
     if (kind === 'txt' || kind === 'md') current.runText();
     else if (pageReady.current) current.handle({ type: 'ready' });
@@ -68,7 +74,8 @@ export default function ImportScreen() {
     if (status.phase === 'done') router.back();
   }, [status.phase]);
 
-  const fraction = status.phase === 'reading' && status.total ? status.done / status.total : status.phase === 'saving' ? 1 : 0;
+  const fraction =
+    status.phase === 'reading' && status.total ? status.done / status.total : status.phase === 'saving' ? 1 : 0;
   const failed = status.phase === 'error';
 
   return (
@@ -86,7 +93,11 @@ export default function ImportScreen() {
           <View style={[styles.fill, { backgroundColor: colors.rubric, width: `${fraction * 100}%` }]} />
         </View>
       )}
-      <T variant={failed ? 'body' : 'italic'} color={failed ? 'rubric' : 'ink'} style={styles.status} accessibilityLiveRegion="polite">
+      <T
+        variant={failed ? 'body' : 'italic'}
+        color={failed ? 'rubric' : 'ink'}
+        style={styles.status}
+        accessibilityLiveRegion="polite">
         {describe(status)}
       </T>
 

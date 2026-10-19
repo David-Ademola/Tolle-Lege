@@ -68,7 +68,9 @@ export function insertBook(book: NewBook) {
     const builder = new BookBuilder(book.id);
     const paras: ImportedPara[] = book.sections.flatMap((s) =>
       splitParagraphs(s.text).map((text, i) =>
-        i === 0 ? { text, section: { title: s.chapterTitle ?? null, articleNumber: s.articleNumber ?? null } } : { text },
+        i === 0
+          ? { text, section: { title: s.chapterTitle ?? null, articleNumber: s.articleNumber ?? null } }
+          : { text },
       ),
     );
     const rows = builder.add(paras);
@@ -78,7 +80,14 @@ export function insertBook(book: NewBook) {
       ...insertStatements('paragraphs_fts', ['rowid', 'text'], ftsRows(num, rows.paragraphs)),
     ];
     for (const st of statements) db.runSync(st.sql, st.params);
-    db.runSync(FINISH_BOOK_SQL, builder.hasArticles ? 1 : 0, builder.sections, builder.paragraphs, builder.words, book.id);
+    db.runSync(
+      FINISH_BOOK_SQL,
+      builder.hasArticles ? 1 : 0,
+      builder.sections,
+      builder.paragraphs,
+      builder.words,
+      book.id,
+    );
   });
   bumpData();
 }

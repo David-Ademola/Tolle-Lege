@@ -85,7 +85,10 @@ describe('stats', () => {
   });
 
   it('averages the last 14 active days', () => {
-    const days = Array.from({ length: 20 }, (_, i) => ({ day: `2026-09-${String(i + 1).padStart(2, '0')}`, words: i < 6 ? 0 : 1000 }));
+    const days = Array.from({ length: 20 }, (_, i) => ({
+      day: `2026-09-${String(i + 1).padStart(2, '0')}`,
+      words: i < 6 ? 0 : 1000,
+    }));
     days.push({ day: '2026-09-30', words: 2400 });
     // 14 most recent active days: 2400 + 13 x 1000.
     expect(wordsPerDay(days, 15)).toBeCloseTo((2400 + 13000) / 14);

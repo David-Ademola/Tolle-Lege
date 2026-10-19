@@ -30,11 +30,8 @@ export function saveLastRead(bookId: string, para: number) {
 }
 
 export function useLastRead(): LastRead | null {
-  return useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    getLastRead,
-  );
+  return useSyncExternalStore((l) => {
+    listeners.add(l);
+    return () => listeners.delete(l);
+  }, getLastRead);
 }

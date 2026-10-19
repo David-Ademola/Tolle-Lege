@@ -15,7 +15,9 @@ describe('headings', () => {
   });
 
   it('title-cases capitals and keeps numerals', () => {
-    expect(headingCase('SACRED SCRIPTURE IN THE LIFE OF THE CHURCH')).toBe('Sacred Scripture in the Life of the Church');
+    expect(headingCase('SACRED SCRIPTURE IN THE LIFE OF THE CHURCH')).toBe(
+      'Sacred Scripture in the Life of the Church',
+    );
     expect(headingCase('CIVIL SOCIETY')).toBe('Civil Society');
     expect(joinHeadings(['CHAPTER I', 'REVELATION ITSELF'])).toBe('Chapter I: Revelation Itself');
   });
@@ -72,7 +74,11 @@ describe('PdfAssembler', () => {
   });
 
   it('continues a paragraph that runs over a page break', () => {
-    const pages = [...filler(4), page(4, ['This sentence runs on to', 'the next']), page(5, ['page and ends here.', 'Still the same paragraph.'])];
+    const pages = [
+      ...filler(4),
+      page(4, ['This sentence runs on to', 'the next']),
+      page(5, ['page and ends here.', 'Still the same paragraph.']),
+    ];
     const paras = assemble(pages);
     expect(paras.map((p) => p.text)).toContain(
       'This sentence runs on to the next page and ends here. Still the same paragraph.',

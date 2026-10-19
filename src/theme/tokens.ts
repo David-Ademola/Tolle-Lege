@@ -68,4 +68,8 @@ export const highlightColors = [
 export const motion = {
   tabFadeMs: 350,
   sheetMs: 250,
+  /** Today's book chips sliding away while reading and back on scrolling up. */
+  chipSlideMs: 200,
+  /** Swiping between books on Today, or between Library sections. */
+  pageSlideMs: 180,
 } as const;

@@ -9,7 +9,10 @@ import type { ImportedPara } from '@/import/core/types';
  * chapter starts) in reading order.
  */
 export interface OcrEngine {
-  recognize(fileUri: string, onProgress: (donePages: number, totalPages: number) => void): AsyncIterable<ImportedPara[]>;
+  recognize(
+    fileUri: string,
+    onProgress: (donePages: number, totalPages: number) => void,
+  ): AsyncIterable<ImportedPara[]>;
 }
 
 let engine: OcrEngine | null = null;

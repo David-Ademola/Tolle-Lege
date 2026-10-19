@@ -57,7 +57,7 @@ export default function HomeScreen() {
 
       <View style={styles.stats}>
         <Stat value={String(streak)} label="day streak" />
-        <Stat value={`${pct}%`} label={book ? 'of this book' : 'no book'} />
+        <Stat value={`${pct}%`} label={book ? `of ${book.title}` : 'no book'} />
         <Stat value={String(goalMinutes)} label="minutes a day" />
       </View>
 
@@ -72,7 +72,7 @@ export default function HomeScreen() {
           }
           accessibilityRole="link"
           style={styles.resume}>
-          <T variant="italic" color="rubric">
+          <T variant="italic" color="rubric" style={styles.centerText}>
             Pick Up Where You Left Off
           </T>
         </Pressable>
@@ -95,7 +95,9 @@ function Stat({ value, label }: { value: string; label: string }) {
       <T variant="title" color="rubric">
         {value}
       </T>
-      <T variant="caption">{label}</T>
+      <T variant="caption" numberOfLines={2} style={styles.statLabel}>
+        {label}
+      </T>
     </View>
   );
 }
@@ -113,6 +115,10 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', marginVertical: 24 },
   stats: { flexDirection: 'row', gap: 10, marginBottom: 20 },
   stat: { flex: 1, alignItems: 'center', borderWidth: 1, borderRadius: 6, paddingVertical: 12 },
-  resume: { alignSelf: 'center', paddingVertical: 12 },
+  // Full width with centred text: Android under-measures italic text, so a
+  // shrink-wrapped link would break its last word onto a second line.
+  resume: { alignSelf: 'stretch', paddingVertical: 12 },
+  centerText: { textAlign: 'center' },
+  statLabel: { textAlign: 'center', paddingHorizontal: 6 },
   statLine: { textAlign: 'center', marginTop: 16 },
 });

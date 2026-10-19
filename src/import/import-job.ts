@@ -53,7 +53,12 @@ export class ImportJob {
   ) {}
 
   private get title() {
-    return this.file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Untitled';
+    return (
+      this.file.name
+        .replace(/\.[^.]+$/, '')
+        .replace(/[_-]+/g, ' ')
+        .trim() || 'Untitled'
+    );
   }
 
   private ensureWriter(): BookWriter {
@@ -70,7 +75,12 @@ export class ImportJob {
       const writer = this.ensureWriter();
       for (let i = 0; i < paras.length; i += TEXT_BATCH) {
         writer.append(paras.slice(i, i + TEXT_BATCH));
-        this.onStatus({ phase: 'reading', done: Math.min(paras.length, i + TEXT_BATCH), total: paras.length, unit: 'section' });
+        this.onStatus({
+          phase: 'reading',
+          done: Math.min(paras.length, i + TEXT_BATCH),
+          total: paras.length,
+          unit: 'section',
+        });
       }
       await this.complete();
     } catch (e) {

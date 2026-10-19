@@ -24,19 +24,34 @@ export function Paper({ children, style }: { children?: ReactNode; style?: ViewS
   );
 }
 
-/** A scrolling tab screen: paper background, safe-area top padding, centered column. */
-export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
+/**
+ * A scrolling tab screen: paper background, safe-area top padding, centered
+ * column. `overlay` floats above the scroll view (e.g. a bottom sheet), with
+ * `bottomSpace` extra room so the last lines can scroll clear of it.
+ */
+export function Screen({
+  children,
+  scroll = true,
+  overlay,
+  bottomSpace = 0,
+}: {
+  children: ReactNode;
+  scroll?: boolean;
+  overlay?: ReactNode;
+  bottomSpace?: number;
+}) {
   const insets = useSafeAreaInsets();
   const content = <View style={[styles.column, { paddingTop: insets.top + 16 }]}>{children}</View>;
   return (
     <Paper>
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ paddingBottom: 32 + bottomSpace }} keyboardShouldPersistTaps="handled">
           {content}
         </ScrollView>
       ) : (
         content
       )}
+      {overlay}
     </Paper>
   );
 }
@@ -44,6 +59,5 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   grain: { opacity: 0.05, mixBlendMode: 'multiply' },
-  scrollContent: { paddingBottom: 32 },
   column: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20 },
 });

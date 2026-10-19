@@ -125,7 +125,9 @@ export class PdfAssembler {
   private learnEdges() {
     const counts = new Map<string, number>();
     for (const { lines } of this.learning) {
-      const edges = new Set([...lines.slice(0, EDGE_LINES), ...lines.slice(-EDGE_LINES)].map((l) => normalizeEdge(l.text)));
+      const edges = new Set(
+        [...lines.slice(0, EDGE_LINES), ...lines.slice(-EDGE_LINES)].map((l) => normalizeEdge(l.text)),
+      );
       edges.forEach((e) => counts.set(e, (counts.get(e) ?? 0) + 1));
     }
     const pages = this.learning.length;

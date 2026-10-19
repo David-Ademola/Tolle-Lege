@@ -60,7 +60,9 @@ export function DropCapParagraph({
       accessible
       accessibilityLabel={text}>
       <View style={[styles.row, { minHeight: lineHeight * 2 }]}>
-        <View style={[styles.cap, { height: lineHeight * 2 }]} onLayout={(e) => setCapWidth(e.nativeEvent.layout.width)}>
+        <View
+          style={[styles.cap, { height: lineHeight * 2 }]}
+          onLayout={(e) => setCapWidth(e.nativeEvent.layout.width)}>
           <Text style={capStyle}>{renderRange(0, n)}</Text>
         </View>
         <Text style={[body, styles.flex]}>{renderRange(n, n + split)}</Text>

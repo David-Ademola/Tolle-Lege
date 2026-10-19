@@ -40,15 +40,24 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="today"
-        options={{ tabBarAccessibilityLabel: 'Today', tabBarIcon: ({ color }) => <TodayIcon color={color} size={27} /> }}
+        options={{
+          tabBarAccessibilityLabel: 'Today',
+          tabBarIcon: ({ color }) => <TodayIcon color={color} size={27} />,
+        }}
       />
       <Tabs.Screen
         name="library"
-        options={{ tabBarAccessibilityLabel: 'Library', tabBarIcon: ({ color }) => <LibraryIcon color={color} size={27} /> }}
+        options={{
+          tabBarAccessibilityLabel: 'Library',
+          tabBarIcon: ({ color }) => <LibraryIcon color={color} size={27} />,
+        }}
       />
       <Tabs.Screen
         name="settings"
-        options={{ tabBarAccessibilityLabel: 'Settings', tabBarIcon: ({ color }) => <SettingsIcon color={color} size={24} /> }}
+        options={{
+          tabBarAccessibilityLabel: 'Settings',
+          tabBarIcon: ({ color }) => <SettingsIcon color={color} size={24} />,
+        }}
       />
     </Tabs>
   );

@@ -39,7 +39,12 @@ describe('import writer, search and removal', () => {
       [null, 0],
       ['Of Discretion', 1],
     ]);
-    expect((await searchBooks('self-knowledge'))[0]).toMatchObject({ bookId: book.id, idx: 1, sectionIdx: 1, paraIdx: 0 });
+    expect((await searchBooks('self-knowledge'))[0]).toMatchObject({
+      bookId: book.id,
+      idx: 1,
+      sectionIdx: 1,
+      paraIdx: 0,
+    });
   });
 
   it('removes a book with its search rows', async () => {

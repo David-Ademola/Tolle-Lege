@@ -128,7 +128,9 @@ async function importEpub(bytes: Uint8Array) {
   }
 
   const container = read('META-INF/container.xml');
-  const rootPath = container && parseXml(container, 'application/xml').getElementsByTagNameNS('*', 'rootfile')[0]?.getAttribute('full-path');
+  const rootPath =
+    container &&
+    parseXml(container, 'application/xml').getElementsByTagNameNS('*', 'rootfile')[0]?.getAttribute('full-path');
   const opfSource = rootPath ? read(rootPath) : null;
   if (!rootPath || !opfSource) throw new ImportError('invalid', 'This EPUB is missing its package file.');
   const opf = parseXml(opfSource, 'application/xml');
@@ -162,7 +164,11 @@ async function importEpub(bytes: Uint8Array) {
       const heading = doc.querySelector('h1, h2, h3');
       const paras = [...doc.querySelectorAll('p')].map((p) => clean(p.textContent)).filter(Boolean);
       if (paras.length) {
-        outbox.add(paras.map((text, j) => (j === 0 ? { text, section: { title: clean(heading?.textContent) || null } } : { text })));
+        outbox.add(
+          paras.map((text, j) =>
+            j === 0 ? { text, section: { title: clean(heading?.textContent) || null } } : { text },
+          ),
+        );
       }
     }
     post({ type: 'progress', done: i + 1, total: spine.length });

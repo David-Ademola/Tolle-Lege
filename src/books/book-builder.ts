@@ -1,7 +1,13 @@
 import type { ImportedPara } from '@/import/core/types';
 import { countWords } from '@/text/words';
 
-export type SectionRow = [bookId: string, idx: number, chapterTitle: string | null, articleNumber: number | null, firstPara: number];
+export type SectionRow = [
+  bookId: string,
+  idx: number,
+  chapterTitle: string | null,
+  articleNumber: number | null,
+  firstPara: number,
+];
 export type ParagraphRow = [
   bookId: string,
   idx: number,

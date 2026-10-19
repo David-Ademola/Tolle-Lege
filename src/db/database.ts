@@ -75,6 +75,25 @@ const migrations: string[] = [
      created_at INTEGER NOT NULL
    );
    CREATE INDEX bookmarks_by_book ON bookmarks (book_id);`,
+  // A highlight runs from (start_para, start_char) up to (end_para, end_char),
+  // so it can span sentences and paragraphs. section_idx and para_idx locate
+  // its start within the book's sections.
+  `CREATE TABLE highlights (
+     id INTEGER PRIMARY KEY,
+     book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+     section_idx INTEGER NOT NULL,
+     para_idx INTEGER NOT NULL,
+     start_para INTEGER NOT NULL,
+     start_char INTEGER NOT NULL,
+     end_para INTEGER NOT NULL,
+     end_char INTEGER NOT NULL,
+     text TEXT NOT NULL,
+     color INTEGER NOT NULL,
+     home INTEGER NOT NULL DEFAULT 0,
+     note TEXT NOT NULL DEFAULT '',
+     created_at INTEGER NOT NULL
+   );
+   CREATE INDEX highlights_by_book ON highlights (book_id, start_para);`,
 ];
 
 /** Full-text rows are keyed by book number and paragraph index. */

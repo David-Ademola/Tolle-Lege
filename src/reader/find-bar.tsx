@@ -68,8 +68,23 @@ export function FindBar({
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 8, marginTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
-  input: { flex: 1, borderWidth: 1, borderRadius: 4, paddingHorizontal: 10, paddingVertical: 6, fontFamily: fonts.ui, fontSize: 15 },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingTop: 8,
+    marginTop: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  input: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    fontFamily: fonts.ui,
+    fontSize: 15,
+  },
   status: { minWidth: 58, textAlign: 'center' },
   button: { width: 34, height: 40, alignItems: 'center', justifyContent: 'center' },
 });

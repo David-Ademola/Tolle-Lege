@@ -101,7 +101,9 @@ export default function SettingsScreen() {
           <TextInput
             value={s.highlightLabels[i]}
             maxLength={HIGHLIGHT_LABEL_MAX}
-            onChangeText={(t) => updateSettings({ highlightLabels: s.highlightLabels.map((l, j) => (j === i ? t : l)) })}
+            onChangeText={(t) =>
+              updateSettings({ highlightLabels: s.highlightLabels.map((l, j) => (j === i ? t : l)) })
+            }
             onEndEditing={() => {
               if (!s.highlightLabels[i].trim()) {
                 updateSettings({ highlightLabels: s.highlightLabels.map((l, j) => (j === i ? c.name : l)) });

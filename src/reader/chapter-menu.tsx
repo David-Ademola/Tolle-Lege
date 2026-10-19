@@ -1,4 +1,5 @@
-import { FlatList, Modal, Pressable, StyleSheet } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Section } from '@/books/books';
@@ -44,21 +45,26 @@ export function ChapterMenu({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close chapters">
-        <Pressable
+      <View style={styles.backdrop}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close chapters" />
+        <View
           style={[
             styles.sheet,
-            { backgroundColor: colors.parchment, borderColor: colors.gilt, marginTop: insets.top + 56, marginBottom: insets.bottom + 24 },
-          ]}
-          onPress={() => {}}>
+            {
+              backgroundColor: colors.parchment,
+              borderColor: colors.gilt,
+              marginTop: insets.top + 56,
+              marginBottom: insets.bottom + 24,
+            },
+          ]}>
           <T variant="heading" color="rubric" style={styles.title} accessibilityRole="header">
             Contents
           </T>
-          <FlatList
+          {/* FlashList, not FlatList: FlatList can't scroll above an initialScrollIndex without fixed row heights. */}
+          <FlashList
             data={entries}
             keyExtractor={(e) => String(e.section.idx)}
-            initialScrollIndex={current > 3 ? current - 3 : undefined}
-            onScrollToIndexFailed={() => {}}
+            initialScrollIndex={Math.max(0, current - 3)}
             renderItem={({ item, index }) => (
               <Pressable
                 onPress={() => onPick(item.section)}
@@ -77,15 +83,23 @@ export function ChapterMenu({
               </Pressable>
             )}
           />
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(20,14,8,0.45)', paddingHorizontal: 16 },
-  sheet: { flex: 1, borderWidth: 1, borderRadius: 6, paddingVertical: 12, maxWidth: 520, width: '100%', alignSelf: 'center' },
+  sheet: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingVertical: 12,
+    maxWidth: 520,
+    width: '100%',
+    alignSelf: 'center',
+  },
   title: { paddingHorizontal: 16, marginBottom: 6 },
   row: { paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   nested: { paddingLeft: 16 },

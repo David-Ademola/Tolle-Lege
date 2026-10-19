@@ -1,11 +1,18 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useMemo, type ReactNode } from 'react';
+import { StyleSheet, Text, View, type TextStyle } from 'react-native';
 
 import type { Section } from '@/books/books';
+import { highlightSpan } from '@/books/highlights';
 import type { ParaRow } from '@/reading/chunk';
+import { spanInPara } from '@/reading/spans';
 import { DropCapParagraph } from '@/reader/drop-cap-paragraph';
 import type { ReadingStyle } from '@/reader/reading-style';
-import { fonts } from '@/theme/tokens';
+import { sentenceKey, useInteraction } from '@/reader/selection';
+import { rangeAt, sentenceRanges } from '@/text/sentences';
+import { fonts, highlightColors } from '@/theme/tokens';
+
+/** Faint rubric wash behind a selected sentence. */
+const SELECTED_TINT = 'rgba(124,46,34,0.10)';
 
 export type MarkKind = 'find' | 'find-current';
 /** A styled span, in character offsets of the paragraph's full text. */
@@ -45,31 +52,71 @@ export function ParagraphView({
   const offset = start + (raw.length - raw.trimStart().length);
   const text = raw.trim();
 
-  const markStyle = (kind: MarkKind) =>
+  const interaction = useInteraction();
+  const sentences = useMemo(() => sentenceRanges(para.text), [para.text]);
+  const highlights = useMemo(
+    () =>
+      (interaction?.highlightsByPara.get(para.idx) ?? [])
+        .map((h) => ({ color: h.color, range: spanInPara(highlightSpan(h), para.idx, para.text.length) }))
+        .filter((h): h is { color: number; range: { start: number; end: number } } => h.range !== null),
+    [interaction, para.idx, para.text.length],
+  );
+
+  const markStyle = (kind: MarkKind): TextStyle =>
     kind === 'find-current'
-      ? { backgroundColor: colors.rose, color: colors.rubric, textDecorationLine: 'underline' as const }
+      ? { backgroundColor: colors.rose, color: colors.rubric, textDecorationLine: 'underline' }
       : { backgroundColor: 'rgba(201,160,60,0.32)' };
 
-  /** text[a, b) with marks applied; offsets are relative to `text`. */
+  /**
+   * text[a, b) (offsets relative to `text`) as spans: one tappable span per
+   * piece of a sentence, coloured by highlights, selection and find marks.
+   */
   const renderRange = (a: number, b: number): ReactNode => {
-    const local = marks
-      .map((m) => ({ ...m, start: Math.max(a, m.start - offset), end: Math.min(b, m.end - offset) }))
-      .filter((m) => m.start < m.end)
-      .sort((x, y) => x.start - y.start);
-    if (local.length === 0) return text.slice(a, b);
+    if (!interaction && marks.length === 0) return text.slice(a, b);
+    // Everything below works in offsets of the full paragraph text.
+    const from = a + offset;
+    const to = b + offset;
+    const cuts = new Set([from, to]);
+    const add = (x: number) => x > from && x < to && cuts.add(x);
+    if (interaction) sentences.forEach((r) => (add(r.start), add(r.end)));
+    highlights.forEach((h) => (add(h.range.start), add(h.range.end)));
+    marks.forEach((m) => (add(m.start), add(m.end)));
+    const points = [...cuts].sort((x, y) => x - y);
+
     const out: ReactNode[] = [];
-    let at = a;
-    for (const m of local) {
-      if (m.start < at) continue;
-      if (m.start > at) out.push(text.slice(at, m.start));
+    for (let i = 0; i < points.length - 1; i++) {
+      const x = points[i];
+      const piece = para.text.slice(x, points[i + 1]);
+      const sentence = sentences[rangeAt(sentences, x)];
+      const selected = !!interaction && interaction.selectedKeys.has(sentenceKey(para.idx, sentence.start));
+      const hl = highlights.findLast((h) => h.range.start <= x && x < h.range.end);
+      const mark = marks.find((m) => m.start <= x && x < m.end);
+      const style: TextStyle = {
+        ...(hl && { backgroundColor: highlightColors[hl.color]?.wash }),
+        ...(selected && { textDecorationLine: 'underline', ...(!hl && { backgroundColor: SELECTED_TINT }) }),
+        ...(mark && markStyle(mark.kind)),
+      };
       out.push(
-        <Text key={m.start} style={markStyle(m.kind)}>
-          {text.slice(m.start, m.end)}
+        <Text
+          key={x}
+          style={style}
+          onPress={
+            interaction
+              ? () =>
+                  interaction.toggle({
+                    para: para.idx,
+                    sectionIdx: para.sectionIdx,
+                    paraIdx: para.paraIdx,
+                    start: sentence.start,
+                    end: sentence.end,
+                    text: para.text.slice(sentence.start, sentence.end).trim(),
+                  })
+              : undefined
+          }>
+          {piece}
         </Text>,
       );
-      at = m.end;
     }
-    if (at < b) out.push(text.slice(at, b));
     return out;
   };
 
@@ -77,7 +124,9 @@ export function ParagraphView({
     <View style={[styles.wrap, { marginBottom: lineHeight * 0.5 }, outlined && { borderColor: colors.gilt }]}>
       {opensSection && section?.chapterTitle && <ChapterHeading title={section.chapterTitle} style={style} />}
       {opensSection && hasArticles && section?.articleNumber != null && (
-        <Text style={[styles.article, { color: colors.gilt, fontSize: fontSize * 0.9 }]}>§ {section.articleNumber}</Text>
+        <Text style={[styles.article, { color: colors.gilt, fontSize: fontSize * 0.9 }]}>
+          § {section.articleNumber}
+        </Text>
       )}
       {dropCap ? (
         <DropCapParagraph text={text} style={style} renderRange={renderRange} />

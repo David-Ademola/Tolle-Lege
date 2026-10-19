@@ -1,54 +1,64 @@
-import * as DocumentPicker from 'expo-document-picker';
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import { useEffect, useState, type ReactNode } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { listBookmarks, removeBookmark } from '@/books/bookmarks';
-import { getCurrentBookId, listBooks, removeBook, setCurrentBook, type Book } from '@/books/books';
+import { listBookmarks } from '@/books/bookmarks';
+import { getCurrentBookId, listBooks, removeBook, type Book } from '@/books/books';
+import { listHighlights } from '@/books/highlights';
 import { MIN_QUERY, searchBooks, type SearchHit } from '@/books/search';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { Screen } from '@/components/screen';
-import { SectionHeading, T } from '@/components/text';
-import { useDataVersion, useQuery } from '@/state/data';
+import { Paper } from '@/components/screen';
+import { Segments } from '@/components/segments';
+import { SwipePager } from '@/components/swipe-pager';
+import { T } from '@/components/text';
+import { AddBookCard, BookCard } from '@/library/book-card';
+import { filterBookmarks, filterHighlights } from '@/library/filters';
+import { FlashcardsLink, HighlightItem } from '@/library/highlight-item';
+import { BookmarkRow, SearchHitRow } from '@/library/list-items';
+import { getState, setState, useDataVersion, useQuery } from '@/state/data';
+import { useSettings } from '@/state/settings';
 import { useTheme } from '@/theme/theme';
 import { fonts } from '@/theme/tokens';
 
+type Segment = 'books' | 'highlights' | 'bookmarks';
+/** Left to right, as the tabs appear; swiping moves along this order. */
+const ORDER: Segment[] = ['books', 'highlights', 'bookmarks'];
+
 const SEARCH_DELAY_MS = 300;
-const PICKER_TYPES = ['application/pdf', 'application/epub+zip', 'text/*', 'application/octet-stream'];
-
-async function addBook() {
-  const result = await DocumentPicker.getDocumentAsync({ type: PICKER_TYPES, copyToCacheDirectory: true });
-  if (result.canceled) return;
-  const file = result.assets[0];
-  router.push({ pathname: '/import', params: { uri: file.uri, name: file.name, mimeType: file.mimeType ?? '' } });
-}
-
-function openReader(bookId: string, para?: number, extra: { q?: string; flash?: boolean } = {}) {
-  router.push({
-    pathname: '/reader/[bookId]',
-    params: {
-      bookId,
-      ...(para !== undefined && { para: String(para) }),
-      ...(extra.q && { q: extra.q }),
-      ...(extra.flash && { flash: '1' }),
-    },
-  });
-}
+const SEGMENT_KEY = 'librarySegment';
+const PLACEHOLDER: Record<Segment, string> = {
+  books: 'Search all books…',
+  highlights: 'Filter highlights…',
+  bookmarks: 'Filter bookmarks…',
+};
 
 export default function LibraryScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { highlightLabels } = useSettings();
   const version = useDataVersion();
-  const { books, currentId, bookmarks } = useQuery(() => ({
+  const { books, currentId, bookmarks, highlights } = useQuery(() => ({
     books: listBooks(),
     currentId: getCurrentBookId(),
     bookmarks: listBookmarks(),
+    highlights: listHighlights(),
   }));
+  const [segment, setSegment] = useState<Segment>(() => getState<Segment>(SEGMENT_KEY, 'books'));
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<{ query: string; hits: SearchHit[] } | null>(null);
   const [removing, setRemoving] = useState<Book | null>(null);
 
+  const chooseSegment = (s: Segment) => {
+    setSegment(s);
+    setState(SEGMENT_KEY, s);
+  };
+
+  // Searching the text of all books is only for the Books segment; the
+  // others filter their own lists as you type.
+  const searching = segment === 'books' && query.trim().length >= MIN_QUERY;
   useEffect(() => {
-    if (query.trim().length < MIN_QUERY) return;
+    if (!searching) return;
     let live = true;
     const timer = setTimeout(() => {
       searchBooks(query).then((hits) => live && setFound({ query, hits }));
@@ -57,105 +67,142 @@ export default function LibraryScreen() {
       live = false;
       clearTimeout(timer);
     };
-  }, [query, version]);
-
-  const searching = query.trim().length >= MIN_QUERY;
+  }, [searching, query, version]);
   const hits = searching && found?.query === query ? found.hits : null;
 
-  return (
-    <Screen>
-      <T variant="title">Library</T>
-
-      <TextInput
-        value={query}
-        onChangeText={setQuery}
-        placeholder="Search all books…"
-        placeholderTextColor={colors.inkSoft}
-        returnKeyType="search"
-        autoCorrect={false}
-        accessibilityLabel="Search all books"
-        style={[styles.search, { color: colors.ink, borderColor: colors.hairline, backgroundColor: colors.parchment2 }]}
+  const column = styles.column;
+  let list: ReactNode;
+  if (segment === 'books' && searching) {
+    list = (
+      <FlashList
+        data={hits ?? []}
+        keyExtractor={(h) => `${h.bookId}:${h.idx}`}
+        renderItem={({ item }) => (
+          <View style={column}>
+            <SearchHitRow hit={item} query={query} />
+          </View>
+        )}
+        ListHeaderComponent={
+          <T variant="caption" style={[column, styles.status]}>
+            {hits === null
+              ? 'Searching…'
+              : hits.length === 0
+                ? 'No passages found.'
+                : hits.length === 60
+                  ? 'First 60 passages'
+                  : `${hits.length} passages`}
+          </T>
+        }
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
       />
-
-      {searching && (
-        <View style={styles.results}>
-          {hits === null ? (
-            <T variant="caption">Searching…</T>
-          ) : hits.length === 0 ? (
-            <T variant="caption">No passages found.</T>
-          ) : (
-            <>
-              <T variant="caption">{hits.length === 60 ? 'First 60 passages' : `${hits.length} passages`}</T>
-              {hits.map((h) => (
-                <Pressable
-                  key={`${h.bookId}:${h.idx}`}
-                  onPress={() => openReader(h.bookId, h.idx, { q: query.trim() })}
-                  accessibilityRole="button"
-                  accessibilityHint="Opens the book at this passage"
-                  style={({ pressed }) => [styles.hit, { borderBottomColor: colors.hairline, opacity: pressed ? 0.7 : 1 }]}>
-                  <T variant="caption" color="gilt">
-                    {h.bookTitle}
-                  </T>
-                  <T style={styles.snippet}>
-                    {h.before}
-                    <T color="rubric">{h.match}</T>
-                    {h.after}
-                  </T>
-                </Pressable>
-              ))}
-            </>
-          )}
-        </View>
-      )}
-
-      <SectionHeading>Books</SectionHeading>
-      {books.map((book) => (
-        <BookCard
-          key={book.id}
-          book={book}
-          current={book.id === currentId}
-          onRemove={() => setRemoving(book)}
-        />
-      ))}
-
-      <Pressable
-        onPress={addBook}
-        accessibilityRole="button"
-        accessibilityHint="Import a PDF, EPUB, TXT or MD file"
-        style={({ pressed }) => [styles.add, { borderColor: colors.gilt, opacity: pressed ? 0.7 : 1 }]}>
-        <T variant="heading" color="rubric">
-          + Add a book
-        </T>
-        <T variant="caption">PDF, EPUB, TXT or MD</T>
-      </Pressable>
-
-      {bookmarks.length > 0 && (
-        <>
-          <SectionHeading>Bookmarks</SectionHeading>
-          {bookmarks.map((m) => (
-            <View key={m.id} style={[styles.mark, { borderBottomColor: colors.hairline }]}>
-              <Pressable
-                onPress={() => openReader(m.bookId, m.para, { flash: true })}
-                accessibilityRole="button"
-                accessibilityHint="Opens the book at this bookmark"
-                style={({ pressed }) => [styles.flex, { opacity: pressed ? 0.7 : 1 }]}>
-                <T variant="caption" color="gilt">
-                  {m.bookTitle}
-                </T>
-                <T numberOfLines={2}>{m.text}</T>
-              </Pressable>
-              <Pressable
-                onPress={() => removeBookmark(m.id)}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel="Remove bookmark"
-                style={styles.iconButton}>
-                <T style={[styles.icon, { color: colors.inkSoft }]}>×</T>
-              </Pressable>
+    );
+  } else if (segment === 'books') {
+    list = (
+      <FlashList
+        data={books}
+        keyExtractor={(b) => b.id}
+        renderItem={({ item }) => (
+          <View style={column}>
+            <BookCard book={item} current={item.id === currentId} onRemove={() => setRemoving(item)} />
+          </View>
+        )}
+        ListFooterComponent={
+          <View style={column}>
+            <AddBookCard />
+          </View>
+        }
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+      />
+    );
+  } else if (segment === 'highlights') {
+    const shown = filterHighlights(highlights, query, highlightLabels);
+    list = (
+      <FlashList
+        data={shown}
+        keyExtractor={(h) => String(h.id)}
+        renderItem={({ item }) => (
+          <View style={column}>
+            <HighlightItem highlight={item} />
+          </View>
+        )}
+        ListHeaderComponent={
+          highlights.length > 0 ? (
+            <View style={column}>
+              <FlashcardsLink />
             </View>
-          ))}
-        </>
-      )}
+          ) : null
+        }
+        ListEmptyComponent={
+          <T variant="caption" style={[column, styles.status]}>
+            {highlights.length === 0 ? 'Tap any sentence while reading to highlight it.' : 'No highlights match.'}
+          </T>
+        }
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+      />
+    );
+  } else {
+    const shown = filterBookmarks(bookmarks, query);
+    list = (
+      <FlashList
+        data={shown}
+        keyExtractor={(m) => String(m.id)}
+        renderItem={({ item }) => (
+          <View style={column}>
+            <BookmarkRow bookmark={item} />
+          </View>
+        )}
+        ListEmptyComponent={
+          <T variant="caption" style={[column, styles.status]}>
+            {bookmarks.length === 0 ? 'Tap a sentence while reading, then choose Bookmark.' : 'No bookmarks match.'}
+          </T>
+        }
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+      />
+    );
+  }
+
+  return (
+    <Paper>
+      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+        <View style={column}>
+          <T variant="title">Library</T>
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder={PLACEHOLDER[segment]}
+            placeholderTextColor={colors.inkSoft}
+            returnKeyType="search"
+            autoCorrect={false}
+            accessibilityLabel={PLACEHOLDER[segment].replace('…', '')}
+            style={[
+              styles.search,
+              { color: colors.ink, borderColor: colors.hairline, backgroundColor: colors.parchment2 },
+            ]}
+          />
+          <Segments
+            value={segment}
+            onChange={chooseSegment}
+            options={[
+              { value: 'books', label: 'Books' },
+              { value: 'highlights', label: 'Highlights', count: highlights.length },
+              { value: 'bookmarks', label: 'Bookmarks', count: bookmarks.length },
+            ]}
+          />
+        </View>
+      </View>
+
+      <SwipePager
+        pageKey={segment}
+        hasPrev={ORDER.indexOf(segment) > 0}
+        hasNext={ORDER.indexOf(segment) < ORDER.length - 1}
+        onPrev={() => chooseSegment(ORDER[ORDER.indexOf(segment) - 1])}
+        onNext={() => chooseSegment(ORDER[ORDER.indexOf(segment) + 1])}>
+        {list}
+      </SwipePager>
 
       <ConfirmDialog
         visible={removing !== null}
@@ -168,60 +215,16 @@ export default function LibraryScreen() {
           setRemoving(null);
         }}
       />
-    </Screen>
-  );
-}
-
-function BookCard({ book, current, onRemove }: { book: Book; current: boolean; onRemove: () => void }) {
-  const { colors } = useTheme();
-  const subtitle = book.builtin
-    ? book.author
-    : (book.author ?? `Uploaded · ${book.sectionCount} ${book.sectionCount === 1 ? 'section' : 'sections'}`);
-  return (
-    <View style={[styles.card, { backgroundColor: colors.parchment2, borderColor: current ? colors.gilt : colors.hairline }]}>
-      <View style={styles.cardText}>
-        <T variant="heading">{book.title}</T>
-        {subtitle ? <T variant="caption">{subtitle}</T> : null}
-        {current && (
-          <T variant="caption" color="gilt">
-            reading now
-          </T>
-        )}
-      </View>
-      <Pressable
-        onPress={() => setCurrentBook(book.id)}
-        hitSlop={8}
-        accessibilityRole="button"
-        accessibilityLabel={current ? `${book.title} is the current book` : `Make ${book.title} the current book`}
-        accessibilityState={{ selected: current }}
-        style={styles.iconButton}>
-        <T style={[styles.icon, { color: current ? colors.gilt : colors.inkSoft }]}>{current ? '★' : '☆'}</T>
-      </Pressable>
-      {!book.builtin && (
-        <Pressable
-          onPress={onRemove}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={`Remove ${book.title}`}
-          style={styles.iconButton}>
-          <T style={[styles.icon, { color: colors.inkSoft }]}>×</T>
-        </Pressable>
-      )}
-      <Pressable
-        onPress={() => openReader(book.id)}
-        hitSlop={8}
-        accessibilityRole="button"
-        accessibilityLabel={`Read ${book.title}`}
-        style={styles.iconButton}>
-        <T style={[styles.icon, { color: colors.rubric }]}>›</T>
-      </Pressable>
-    </View>
+    </Paper>
   );
 }
 
 const styles = StyleSheet.create({
+  header: { paddingBottom: 4 },
+  column: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20 },
   search: {
-    marginTop: 16,
+    marginTop: 14,
+    marginBottom: 6,
     borderWidth: 1,
     borderRadius: 4,
     paddingHorizontal: 12,
@@ -229,14 +232,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.ui,
     fontSize: 15,
   },
-  results: { marginTop: 12, gap: 4 },
-  hit: { paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
-  snippet: { marginTop: 2 },
-  card: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 6, padding: 14, marginBottom: 10, gap: 4 },
-  cardText: { flex: 1, gap: 2 },
-  iconButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  icon: { fontSize: 22, lineHeight: 26 },
-  mark: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
-  flex: { flex: 1, gap: 2 },
-  add: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 6, padding: 16, alignItems: 'center', marginTop: 4, gap: 2 },
+  content: { paddingTop: 14, paddingBottom: 32 },
+  status: { paddingVertical: 8 },
 });

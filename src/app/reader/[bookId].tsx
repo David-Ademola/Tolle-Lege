@@ -2,18 +2,22 @@ import { FlashList, type FlashListRef, type ViewToken } from '@shopify/flash-lis
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getBook, getSections, type Book } from '@/books/books';
 import { findInBook, occurrences, ParagraphStore, paragraphAtWord } from '@/books/paragraphs';
 import { Paper } from '@/components/screen';
 import { T } from '@/components/text';
+import { useHideOnScroll } from '@/components/use-hide-on-scroll';
 import { lastReadIn, saveLastRead } from '@/reading/positions';
 import { ChapterMenu } from '@/reader/chapter-menu';
 import { chapterOf } from '@/reader/chunk-view';
 import { FindBar } from '@/reader/find-bar';
 import { ParagraphView, type Mark } from '@/reader/paragraph-view';
 import { useReadingStyle } from '@/reader/reading-style';
+import { SelectionSheet, SHEET_SPACE } from '@/reader/selection-sheet';
+import { InteractionProvider, useReadingSelection } from '@/reader/selection';
 import { useQuery } from '@/state/data';
 import { useTheme } from '@/theme/theme';
 
@@ -23,9 +27,23 @@ const FIND_DELAY_MS = 300;
 const OUTLINE_MS = 1600;
 /** Screen gutter on each side of the reading column. */
 const GUTTER = 20;
+/** Header height below the status bar before it has been measured (title row and tools). */
+const HEADER_ESTIMATE = 104;
+/**
+ * Gap between the header and a paragraph jumped to. FlashList adds viewOffset
+ * to the scroll position, so a negative offset lands the paragraph below the header.
+ */
+const JUMP_GAP = 8;
+/** Don't treat the reader's own jumps as reading on. */
+const JUMP_GRACE_MS = 600;
 
 export default function ReaderScreen() {
-  const params = useLocalSearchParams<{ bookId: string; para?: string; q?: string; flash?: string }>();
+  const params = useLocalSearchParams<{
+    bookId: string;
+    para?: string;
+    q?: string;
+    flash?: string;
+  }>();
   const book = useQuery(() => getBook(params.bookId));
   if (!book) {
     return (
@@ -62,11 +80,25 @@ function Reader({ book, para, q, flash }: { book: Book; para?: string; q?: strin
   const [find, setFind] = useState<Find>({ open: !!q, query: q ?? '' });
   const [hits, setHits] = useState<Hits | null>(null);
   const [cursor, setCursor] = useState(0);
+  const selection = useReadingSelection(book.id);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingSave = useRef<number | null>(null);
 
+  // The header slides away while reading on and comes back on scrolling up,
+  // except while Find is open.
+  const chrome = useHideOnScroll();
+  const [headerHeight, setHeaderHeight] = useState(insets.top + HEADER_ESTIMATE);
+  useEffect(() => {
+    chrome.quiet(JUMP_GRACE_MS);
+  }, [chrome]);
+  useEffect(() => {
+    if (find.open) chrome.show();
+  }, [find.open, chrome]);
+
   const jumpTo = (index: number, outline = false) => {
-    list.current?.scrollToIndex({ index, animated: false, viewPosition: 0.15 });
+    chrome.quiet(JUMP_GRACE_MS);
+    chrome.show();
+    list.current?.scrollToIndex({ index, animated: false, viewPosition: 0, viewOffset: -(headerHeight + JUMP_GAP) });
     if (outline) setOutlined(index);
   };
 
@@ -144,7 +176,10 @@ function Reader({ book, para, q, flash }: { book: Book; para?: string; q?: strin
     const row = store.get(item);
     if (!row) return null;
     const marks: Mark[] = hitSet.has(item)
-      ? occurrences(row.text, query).map((o) => ({ ...o, kind: found?.[cursor] === item ? 'find-current' : 'find' }))
+      ? occurrences(row.text, query).map((o) => ({
+          ...o,
+          kind: found?.[cursor] === item ? 'find-current' : 'find',
+        }))
       : [];
     return (
       <View style={column}>
@@ -163,10 +198,20 @@ function Reader({ book, para, q, flash }: { book: Book; para?: string; q?: strin
 
   return (
     <Paper>
-      <View
+      <Animated.View
+        onLayout={(e) => {
+          const h = e.nativeEvent.layout.height;
+          setHeaderHeight(h);
+          chrome.setTravel(h + 4);
+        }}
         style={[
           styles.header,
-          { paddingTop: insets.top + 6, backgroundColor: colors.parchment2, borderBottomColor: colors.hairline },
+          {
+            paddingTop: insets.top + 6,
+            backgroundColor: colors.parchment2,
+            borderBottomColor: colors.hairline,
+          },
+          chrome.style,
         ]}>
         <View style={styles.titleRow}>
           <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back">
@@ -183,7 +228,11 @@ function Reader({ book, para, q, flash }: { book: Book; para?: string; q?: strin
             onPress={() => setChaptersOpen(true)}
             accessibilityRole="button"
             accessibilityLabel={`Chapters. Current: ${chapter ?? 'none'}`}
-            style={({ pressed }) => [styles.pill, styles.flex, { borderColor: colors.hairline, opacity: pressed ? 0.7 : 1 }]}>
+            style={({ pressed }) => [
+              styles.pill,
+              styles.flex,
+              { borderColor: colors.hairline, opacity: pressed ? 0.7 : 1 },
+            ]}>
             <T numberOfLines={1}>{chapter ?? 'Contents'} ▾</T>
           </Pressable>
           <HeaderButton label="Today's place" a11y="Go to today's place" onPress={() => jumpTo(todayPara, true)} />
@@ -201,20 +250,41 @@ function Reader({ book, para, q, flash }: { book: Book; para?: string; q?: strin
             onClose={() => setFind({ open: false, query: '' })}
           />
         )}
-      </View>
+      </Animated.View>
 
-      <FlashList
-        ref={list}
-        data={data}
-        renderItem={renderItem}
-        keyExtractor={(i) => String(i)}
-        extraData={[hitSet, cursor, outlined, style, query]}
-        initialScrollIndex={initial}
-        onViewableItemsChanged={onViewable}
-        viewabilityConfig={{ itemVisiblePercentThreshold: 20, minimumViewTime: 0 }}
-        contentContainerStyle={{ paddingTop: 20, paddingBottom: insets.bottom + 48 }}
-        keyboardShouldPersistTaps="handled"
-      />
+      <InteractionProvider value={selection.interaction}>
+        <FlashList
+          ref={list}
+          data={data}
+          renderItem={renderItem}
+          keyExtractor={(i) => String(i)}
+          extraData={[hitSet, cursor, outlined, style, query, selection.interaction]}
+          initialScrollIndex={initial}
+          initialScrollIndexParams={{ viewOffset: -(headerHeight + JUMP_GAP) }}
+          onScroll={(e) => chrome.onScroll(e.nativeEvent.contentOffset.y, headerHeight, find.open)}
+          scrollEventThrottle={32}
+          onViewableItemsChanged={onViewable}
+          viewabilityConfig={{
+            itemVisiblePercentThreshold: 20,
+            minimumViewTime: 0,
+          }}
+          contentContainerStyle={{
+            paddingTop: headerHeight + 20,
+            paddingBottom: insets.bottom + 48 + (selection.selected.length ? SHEET_SPACE : 0),
+          }}
+          keyboardShouldPersistTaps="handled"
+        />
+      </InteractionProvider>
+
+      {selection.selected.length > 0 && (
+        <SelectionSheet
+          bookId={book.id}
+          selected={selection.selected}
+          highlights={selection.highlights}
+          bottomInset={insets.bottom}
+          onClose={selection.clear}
+        />
+      )}
 
       <ChapterMenu
         visible={chaptersOpen}
@@ -245,9 +315,25 @@ function HeaderButton({ label, a11y, onPress }: { label: string; a11y: string; o
 
 const styles = StyleSheet.create({
   missing: { alignItems: 'center', justifyContent: 'center' },
-  header: { paddingHorizontal: 16, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  header: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+    paddingHorizontal: 16,
+    paddingBottom: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   tools: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  pill: { borderWidth: 1, borderRadius: 4, paddingHorizontal: 10, paddingVertical: 6, minHeight: 36, justifyContent: 'center' },
+  pill: {
+    borderWidth: 1,
+    borderRadius: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    minHeight: 36,
+    justifyContent: 'center',
+  },
   flex: { flex: 1 },
 });
