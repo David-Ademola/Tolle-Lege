@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { getBook, getCurrentBookId, listBooks, setCurrentBook } from '@/books/books';
@@ -90,6 +91,18 @@ export default function TodayScreen() {
           Today&apos;s reading is complete.
         </T>
       )}
+      <View style={styles.gapTop}>
+        <Button
+          label="Open full text"
+          variant="outline"
+          onPress={() =>
+            router.push({
+              pathname: '/reader/[bookId]',
+              params: { bookId: book.id, para: String(chunk?.segments[0]?.para.idx ?? book.paragraphCount - 1) },
+            })
+          }
+        />
+      </View>
 
       <SectionHeading>Daily goal</SectionHeading>
       <Choices
@@ -110,4 +123,5 @@ const styles = StyleSheet.create({
   fill: { height: 3 },
   reading: { marginTop: 24, marginBottom: 16 },
   center: { textAlign: 'center', marginVertical: 8 },
+  gapTop: { marginTop: 10 },
 });

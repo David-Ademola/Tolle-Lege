@@ -49,7 +49,8 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false }}>
+      {/* The spec allows motion only for tab changes and bottom sheets. */}
+      <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
         <Stack.Screen name="import" options={{ presentation: 'modal', gestureEnabled: false }} />
       </Stack>
     </ThemeProvider>

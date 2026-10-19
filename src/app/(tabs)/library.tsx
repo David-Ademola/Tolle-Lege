@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { listBookmarks, removeBookmark } from '@/books/bookmarks';
 import { getCurrentBookId, listBooks, removeBook, setCurrentBook, type Book } from '@/books/books';
 import { MIN_QUERY, searchBooks, type SearchHit } from '@/books/search';
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -22,10 +23,26 @@ async function addBook() {
   router.push({ pathname: '/import', params: { uri: file.uri, name: file.name, mimeType: file.mimeType ?? '' } });
 }
 
+function openReader(bookId: string, para?: number, extra: { q?: string; flash?: boolean } = {}) {
+  router.push({
+    pathname: '/reader/[bookId]',
+    params: {
+      bookId,
+      ...(para !== undefined && { para: String(para) }),
+      ...(extra.q && { q: extra.q }),
+      ...(extra.flash && { flash: '1' }),
+    },
+  });
+}
+
 export default function LibraryScreen() {
   const { colors } = useTheme();
   const version = useDataVersion();
-  const { books, currentId } = useQuery(() => ({ books: listBooks(), currentId: getCurrentBookId() }));
+  const { books, currentId, bookmarks } = useQuery(() => ({
+    books: listBooks(),
+    currentId: getCurrentBookId(),
+    bookmarks: listBookmarks(),
+  }));
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<{ query: string; hits: SearchHit[] } | null>(null);
   const [removing, setRemoving] = useState<Book | null>(null);
@@ -70,7 +87,12 @@ export default function LibraryScreen() {
             <>
               <T variant="caption">{hits.length === 60 ? 'First 60 passages' : `${hits.length} passages`}</T>
               {hits.map((h) => (
-                <View key={`${h.bookId}:${h.idx}`} style={[styles.hit, { borderBottomColor: colors.hairline }]}>
+                <Pressable
+                  key={`${h.bookId}:${h.idx}`}
+                  onPress={() => openReader(h.bookId, h.idx, { q: query.trim() })}
+                  accessibilityRole="button"
+                  accessibilityHint="Opens the book at this passage"
+                  style={({ pressed }) => [styles.hit, { borderBottomColor: colors.hairline, opacity: pressed ? 0.7 : 1 }]}>
                   <T variant="caption" color="gilt">
                     {h.bookTitle}
                   </T>
@@ -79,7 +101,7 @@ export default function LibraryScreen() {
                     <T color="rubric">{h.match}</T>
                     {h.after}
                   </T>
-                </View>
+                </Pressable>
               ))}
             </>
           )}
@@ -106,6 +128,34 @@ export default function LibraryScreen() {
         </T>
         <T variant="caption">PDF, EPUB, TXT or MD</T>
       </Pressable>
+
+      {bookmarks.length > 0 && (
+        <>
+          <SectionHeading>Bookmarks</SectionHeading>
+          {bookmarks.map((m) => (
+            <View key={m.id} style={[styles.mark, { borderBottomColor: colors.hairline }]}>
+              <Pressable
+                onPress={() => openReader(m.bookId, m.para, { flash: true })}
+                accessibilityRole="button"
+                accessibilityHint="Opens the book at this bookmark"
+                style={({ pressed }) => [styles.flex, { opacity: pressed ? 0.7 : 1 }]}>
+                <T variant="caption" color="gilt">
+                  {m.bookTitle}
+                </T>
+                <T numberOfLines={2}>{m.text}</T>
+              </Pressable>
+              <Pressable
+                onPress={() => removeBookmark(m.id)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Remove bookmark"
+                style={styles.iconButton}>
+                <T style={[styles.icon, { color: colors.inkSoft }]}>×</T>
+              </Pressable>
+            </View>
+          ))}
+        </>
+      )}
 
       <ConfirmDialog
         visible={removing !== null}
@@ -157,6 +207,14 @@ function BookCard({ book, current, onRemove }: { book: Book; current: boolean; o
           <T style={[styles.icon, { color: colors.inkSoft }]}>×</T>
         </Pressable>
       )}
+      <Pressable
+        onPress={() => openReader(book.id)}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={`Read ${book.title}`}
+        style={styles.iconButton}>
+        <T style={[styles.icon, { color: colors.rubric }]}>›</T>
+      </Pressable>
     </View>
   );
 }
@@ -178,5 +236,7 @@ const styles = StyleSheet.create({
   cardText: { flex: 1, gap: 2 },
   iconButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   icon: { fontSize: 22, lineHeight: 26 },
+  mark: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  flex: { flex: 1, gap: 2 },
   add: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 6, padding: 16, alignItems: 'center', marginTop: 4, gap: 2 },
 });

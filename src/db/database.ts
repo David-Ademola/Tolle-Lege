@@ -64,6 +64,17 @@ const migrations: string[] = [
    CREATE VIRTUAL TABLE paragraphs_fts USING fts5(text, content='', contentless_delete=1, tokenize='trigram');
    INSERT INTO paragraphs_fts (rowid, text)
      SELECT b.num * ${2 ** 24} + p.idx, p.text FROM paragraphs p JOIN books b ON b.id = p.book_id;`,
+  `CREATE TABLE bookmarks (
+     id INTEGER PRIMARY KEY,
+     book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+     para INTEGER NOT NULL,
+     section_idx INTEGER NOT NULL,
+     para_idx INTEGER NOT NULL,
+     char_start INTEGER NOT NULL,
+     text TEXT NOT NULL,
+     created_at INTEGER NOT NULL
+   );
+   CREATE INDEX bookmarks_by_book ON bookmarks (book_id);`,
 ];
 
 /** Full-text rows are keyed by book number and paragraph index. */
