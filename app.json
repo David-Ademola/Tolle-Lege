@@ -1,18 +1,20 @@
 {
   "expo": {
-    "name": "TolleLege",
+    "name": "Formation Reader",
     "slug": "TolleLege",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "tollelege",
     "userInterfaceStyle": "automatic",
+    "backgroundColor": "#EDE3CB",
     "ios": {
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.tollelege.formationreader",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#EDE3CB",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -20,7 +22,6 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "server",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -28,9 +29,51 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#EDE3CB",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 76,
+          "dark": {
+            "backgroundColor": "#221B13"
+          }
+        }
+      ],
+      "expo-sqlite",
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "BookCaslon",
+                "fontDefinitions": [
+                  { "path": "./assets/fonts/BookCaslon.ttf", "weight": 400 }
+                ]
+              },
+              {
+                "fontFamily": "LibreCaslonText",
+                "fontDefinitions": [
+                  { "path": "./assets/fonts/LibreCaslonText_400Regular.ttf", "weight": 400 },
+                  { "path": "./assets/fonts/LibreCaslonText_400Regular_Italic.ttf", "weight": 400, "style": "italic" },
+                  { "path": "./assets/fonts/LibreCaslonText_700Bold.ttf", "weight": 700 }
+                ]
+              },
+              {
+                "fontFamily": "LibreCaslonDisplay",
+                "fontDefinitions": [
+                  { "path": "./assets/fonts/LibreCaslonDisplay_400Regular.ttf", "weight": 400 }
+                ]
+              }
+            ]
+          },
+          "ios": {
+            "fonts": [
+              "./assets/fonts/BookCaslon.ttf",
+              "./assets/fonts/LibreCaslonText_400Regular.ttf",
+              "./assets/fonts/LibreCaslonText_400Regular_Italic.ttf",
+              "./assets/fonts/LibreCaslonText_700Bold.ttf",
+              "./assets/fonts/LibreCaslonDisplay_400Regular.ttf"
+            ]
+          }
         }
       ]
     ],

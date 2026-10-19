@@ -1,0 +1,79 @@
+import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
+
+export const DB_NAME = 'formation.db';
+
+/**
+ * Schema migrations, applied in order. `PRAGMA user_version` records how many
+ * have run. Never edit a shipped migration; append a new one instead.
+ */
+const migrations: string[] = [
+  `CREATE TABLE settings (
+     id INTEGER PRIMARY KEY CHECK (id = 1),
+     json TEXT NOT NULL
+   );`,
+  `CREATE TABLE app_state (
+     key TEXT PRIMARY KEY,
+     value TEXT NOT NULL
+   );
+   CREATE TABLE books (
+     id TEXT PRIMARY KEY,
+     title TEXT NOT NULL,
+     author TEXT,
+     builtin INTEGER NOT NULL DEFAULT 0,
+     has_articles INTEGER NOT NULL DEFAULT 0,
+     section_count INTEGER NOT NULL,
+     paragraph_count INTEGER NOT NULL,
+     word_count INTEGER NOT NULL,
+     position INTEGER NOT NULL DEFAULT 0,
+     added_at INTEGER NOT NULL
+   );
+   CREATE TABLE sections (
+     book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+     idx INTEGER NOT NULL,
+     chapter_title TEXT,
+     article_number INTEGER,
+     first_para INTEGER NOT NULL,
+     PRIMARY KEY (book_id, idx)
+   ) WITHOUT ROWID;
+   CREATE TABLE paragraphs (
+     book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+     idx INTEGER NOT NULL,
+     section_idx INTEGER NOT NULL,
+     para_idx INTEGER NOT NULL,
+     word_start INTEGER NOT NULL,
+     word_count INTEGER NOT NULL,
+     text TEXT NOT NULL,
+     PRIMARY KEY (book_id, idx)
+   ) WITHOUT ROWID;
+   CREATE INDEX paragraphs_by_word ON paragraphs (book_id, word_start);
+   CREATE TABLE reading_log (
+     day TEXT NOT NULL,
+     book_id TEXT NOT NULL,
+     start_word INTEGER NOT NULL,
+     end_word INTEGER NOT NULL,
+     words INTEGER NOT NULL,
+     completed_at INTEGER NOT NULL,
+     PRIMARY KEY (day, book_id)
+   );`,
+];
+
+let db: SQLiteDatabase | null = null;
+
+export function getDb(): SQLiteDatabase {
+  if (db) return db;
+  db = openDatabaseSync(DB_NAME);
+  db.execSync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  migrate(db);
+  return db;
+}
+
+function migrate(database: SQLiteDatabase) {
+  const row = database.getFirstSync<{ user_version: number }>('PRAGMA user_version');
+  const current = row?.user_version ?? 0;
+  for (let v = current; v < migrations.length; v++) {
+    database.withTransactionSync(() => {
+      database.execSync(migrations[v]);
+      database.execSync(`PRAGMA user_version = ${v + 1}`);
+    });
+  }
+}

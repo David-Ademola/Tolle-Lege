@@ -1,18 +1,54 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect, useMemo } from 'react';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { ensureBuiltins } from '@/books/books';
+import { useDayRollover } from '@/state/day-rollover';
+import { getSettings, useSettings } from '@/state/settings';
+import { applyAppearance, useTheme } from '@/theme/theme';
 
 SplashScreen.preventAutoHideAsync();
+// Apply the saved appearance before the first frame so there is no flash.
+applyAppearance(getSettings().appearance);
+ensureBuiltins();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
+  const { appearance } = useSettings();
+  const { scheme, colors } = useTheme();
+  useDayRollover();
+
+  useEffect(() => applyAppearance(appearance), [appearance]);
+
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(colors.parchment);
+  }, [colors.parchment]);
+
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
+
+  const navTheme = useMemo(() => {
+    const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: colors.rubric,
+        background: colors.parchment,
+        card: colors.parchment2,
+        text: colors.ink,
+        border: colors.hairline,
+        notification: colors.rubric,
+      },
+    };
+  }, [scheme, colors]);
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false }} />
     </ThemeProvider>
   );
 }
