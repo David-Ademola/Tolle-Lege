@@ -1,9 +1,16 @@
-import { getDb } from '@/db/database';
+import {
+  BookBuilder,
+  insertStatements,
+  PARAGRAPH_COLUMNS,
+  SECTION_COLUMNS,
+  type ParagraphRow,
+} from '@/books/book-builder';
 import { deiVerbum, stripFootnoteMarkers } from '@/data/dei-verbum';
+import { ftsRowid, getDb } from '@/db/database';
+import type { ImportedPara } from '@/import/core/types';
 import type { ParaRow } from '@/reading/chunk';
 import { bumpData, getState, setState } from '@/state/data';
 import { splitParagraphs } from '@/text/paragraphs';
-import { countWords } from '@/text/words';
 
 export type Book = {
   id: string;
@@ -36,47 +43,70 @@ type BookRow = Omit<Book, 'builtin' | 'hasArticles'> & { builtin: number; hasArt
 
 const toBook = (r: BookRow): Book => ({ ...r, builtin: !!r.builtin, hasArticles: !!r.hasArticles });
 
+/** Creates the book row, hidden (ready = 0) until `FINISH_BOOK_SQL` runs. */
+export const INSERT_BOOK_SQL = `INSERT INTO books
+  (id, num, title, author, builtin, has_articles, section_count, paragraph_count, word_count, added_at, ready)
+  VALUES (?, (SELECT COALESCE(MAX(num), 0) + 1 FROM books), ?, ?, ?, 0, 0, 0, 0, ?, 0)`;
+export const FINISH_BOOK_SQL = `UPDATE books
+  SET has_articles = ?, section_count = ?, paragraph_count = ?, word_count = ?, ready = 1 WHERE id = ?`;
+
+export function bookNum(bookId: string): number {
+  return getDb().getFirstSync<{ num: number }>('SELECT num FROM books WHERE id = ?', bookId)!.num;
+}
+
+/** Rows for the search index: one per paragraph. */
+export function ftsRows(num: number, rows: ParagraphRow[]): [number, string][] {
+  return rows.map((r) => [ftsRowid(num, r[1]), r[6]]);
+}
+
+/** Writes a small book in one synchronous transaction (used for built-in books). */
 export function insertBook(book: NewBook) {
   const db = getDb();
   db.withTransactionSync(() => {
-    // The book row goes first: sections and paragraphs reference it. Its
-    // counts are filled in once the paragraphs have been written.
-    db.runSync(
-      `INSERT INTO books (id, title, author, builtin, has_articles, section_count, paragraph_count, word_count, added_at)
-       VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?)`,
-      book.id,
-      book.title,
-      book.author ?? null,
-      book.builtin ? 1 : 0,
-      book.sections.some((s) => s.articleNumber != null) ? 1 : 0,
-      book.sections.length,
-      Date.now(),
+    db.runSync(INSERT_BOOK_SQL, book.id, book.title, book.author ?? null, book.builtin ? 1 : 0, Date.now());
+    const num = bookNum(book.id);
+    const builder = new BookBuilder(book.id);
+    const paras: ImportedPara[] = book.sections.flatMap((s) =>
+      splitParagraphs(s.text).map((text, i) =>
+        i === 0 ? { text, section: { title: s.chapterTitle ?? null, articleNumber: s.articleNumber ?? null } } : { text },
+      ),
     );
-    let paraIdx = 0;
-    let words = 0;
-    const insertSection = db.prepareSync(
-      'INSERT INTO sections (book_id, idx, chapter_title, article_number, first_para) VALUES (?, ?, ?, ?, ?)',
-    );
-    const insertPara = db.prepareSync(
-      `INSERT INTO paragraphs (book_id, idx, section_idx, para_idx, word_start, word_count, text)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    );
-    try {
-      book.sections.forEach((s, sectionIdx) => {
-        insertSection.executeSync(book.id, sectionIdx, s.chapterTitle ?? null, s.articleNumber ?? null, paraIdx);
-        splitParagraphs(s.text).forEach((text, i) => {
-          const n = countWords(text);
-          insertPara.executeSync(book.id, paraIdx++, sectionIdx, i, words, n, text);
-          words += n;
-        });
-      });
-    } finally {
-      insertSection.finalizeSync();
-      insertPara.finalizeSync();
-    }
-    db.runSync('UPDATE books SET paragraph_count = ?, word_count = ? WHERE id = ?', paraIdx, words, book.id);
+    const rows = builder.add(paras);
+    const statements = [
+      ...insertStatements('sections', SECTION_COLUMNS, rows.sections),
+      ...insertStatements('paragraphs', PARAGRAPH_COLUMNS, rows.paragraphs),
+      ...insertStatements('paragraphs_fts', ['rowid', 'text'], ftsRows(num, rows.paragraphs)),
+    ];
+    for (const st of statements) db.runSync(st.sql, st.params);
+    db.runSync(FINISH_BOOK_SQL, builder.hasArticles ? 1 : 0, builder.sections, builder.paragraphs, builder.words, book.id);
   });
   bumpData();
+}
+
+/**
+ * Deletes a book with its text and search rows, off the JS thread (a large
+ * book has tens of thousands of rows). Reading history is kept.
+ */
+export async function removeBook(bookId: string) {
+  const db = getDb();
+  const row = db.getFirstSync<{ num: number }>('SELECT num FROM books WHERE id = ?', bookId);
+  if (!row) return;
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    await txn.runAsync('UPDATE books SET ready = 0 WHERE id = ?', bookId);
+    await txn.runAsync(
+      'DELETE FROM paragraphs_fts WHERE rowid >= ? AND rowid < ?',
+      ftsRowid(row.num, 0),
+      ftsRowid(row.num + 1, 0),
+    );
+    await txn.runAsync('DELETE FROM books WHERE id = ?', bookId);
+  });
+  bumpData();
+}
+
+/** Clears out imports that were interrupted before finishing. */
+export async function removeUnfinishedImports() {
+  const unfinished = getDb().getAllSync<{ id: string }>('SELECT id FROM books WHERE ready = 0');
+  for (const b of unfinished) await removeBook(b.id);
 }
 
 /** Adds the built-in books on first run. */
@@ -91,12 +121,12 @@ export function ensureBuiltins() {
 
 export function listBooks(): Book[] {
   return getDb()
-    .getAllSync<BookRow>(`SELECT ${BOOK_COLUMNS} FROM books ORDER BY builtin DESC, added_at`)
+    .getAllSync<BookRow>(`SELECT ${BOOK_COLUMNS} FROM books WHERE ready = 1 ORDER BY builtin DESC, added_at`)
     .map(toBook);
 }
 
 export function getBook(id: string): Book | null {
-  const row = getDb().getFirstSync<BookRow>(`SELECT ${BOOK_COLUMNS} FROM books WHERE id = ?`, id);
+  const row = getDb().getFirstSync<BookRow>(`SELECT ${BOOK_COLUMNS} FROM books WHERE id = ? AND ready = 1`, id);
   return row ? toBook(row) : null;
 }
 

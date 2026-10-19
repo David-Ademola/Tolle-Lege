@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useMemo } from 'react';
 
-import { ensureBuiltins } from '@/books/books';
+import { ensureBuiltins, removeUnfinishedImports } from '@/books/books';
 import { useDayRollover } from '@/state/day-rollover';
 import { getSettings, useSettings } from '@/state/settings';
 import { applyAppearance, useTheme } from '@/theme/theme';
@@ -12,6 +12,7 @@ import { applyAppearance, useTheme } from '@/theme/theme';
 SplashScreen.preventAutoHideAsync();
 // Apply the saved appearance before the first frame so there is no flash.
 applyAppearance(getSettings().appearance);
+void removeUnfinishedImports();
 ensureBuiltins();
 
 export default function RootLayout() {
@@ -48,7 +49,9 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="import" options={{ presentation: 'modal', gestureEnabled: false }} />
+      </Stack>
     </ThemeProvider>
   );
 }

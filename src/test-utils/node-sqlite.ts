@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 
 type Params = unknown[];
+type Txn = { runAsync(sql: string, ...p: Params): Promise<unknown> };
 
 /** expo-sqlite accepts either variadic params or a single array. */
 const flat = (p: Params) => (p.length === 1 && Array.isArray(p[0]) ? (p[0] as Params) : p) as never[];
@@ -12,7 +13,7 @@ const flat = (p: Params) => (p.length === 1 && Array.isArray(p[0]) ? (p[0] as Pa
  */
 export function openNodeDatabase() {
   const db = new DatabaseSync(':memory:');
-  return {
+  const sync = {
     execSync: (sql: string) => db.exec(sql),
     runSync: (sql: string, ...p: Params) => db.prepare(sql).run(...flat(p)),
     getFirstSync: (sql: string, ...p: Params) => db.prepare(sql).get(...flat(p)) ?? null,
@@ -32,4 +33,20 @@ export function openNodeDatabase() {
       }
     },
   };
+  const api = {
+    ...sync,
+    runAsync: async (sql: string, ...p: Params) => sync.runSync(sql, ...p),
+    getAllAsync: async (sql: string, ...p: Params) => sync.getAllSync(sql, ...p),
+    withExclusiveTransactionAsync: async (task: (txn: Txn) => Promise<void>) => {
+      db.exec('BEGIN');
+      try {
+        await task(api);
+        db.exec('COMMIT');
+      } catch (e) {
+        db.exec('ROLLBACK');
+        throw e;
+      }
+    },
+  };
+  return api;
 }

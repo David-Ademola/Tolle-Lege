@@ -55,7 +55,20 @@ const migrations: string[] = [
      completed_at INTEGER NOT NULL,
      PRIMARY KEY (day, book_id)
    );`,
+  // num: a stable integer per book, used to key full-text rows (rowid isn't
+  // stable across VACUUM). ready: 0 while an import is still being written.
+  `ALTER TABLE books ADD COLUMN num INTEGER;
+   UPDATE books SET num = rowid;
+   CREATE UNIQUE INDEX books_num ON books (num);
+   ALTER TABLE books ADD COLUMN ready INTEGER NOT NULL DEFAULT 1;
+   CREATE VIRTUAL TABLE paragraphs_fts USING fts5(text, content='', contentless_delete=1, tokenize='trigram');
+   INSERT INTO paragraphs_fts (rowid, text)
+     SELECT b.num * ${2 ** 24} + p.idx, p.text FROM paragraphs p JOIN books b ON b.id = p.book_id;`,
 ];
+
+/** Full-text rows are keyed by book number and paragraph index. */
+export const FTS_BOOK_SPAN = 2 ** 24;
+export const ftsRowid = (bookNum: number, paraIdx: number) => bookNum * FTS_BOOK_SPAN + paraIdx;
 
 let db: SQLiteDatabase | null = null;
 
