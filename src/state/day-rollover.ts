@@ -2,11 +2,13 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { dayKey } from '@/lib/dates';
+import { applyScheduleOnce } from '@/reading/schedule';
 import { bumpData } from '@/state/data';
 
 /**
  * Re-reads data when the calendar day changes, at midnight or on returning
- * to the app, so "done today" and the streak never show yesterday's state.
+ * to the app, so "done today" and the streak never show yesterday's state,
+ * and opens the new day's scheduled book.
  */
 export function useDayRollover() {
   useEffect(() => {
@@ -17,6 +19,7 @@ export function useDayRollover() {
       const now = dayKey();
       if (now !== day) {
         day = now;
+        applyScheduleOnce(now);
         bumpData();
       }
     };

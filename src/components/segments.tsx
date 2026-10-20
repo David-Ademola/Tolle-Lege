@@ -40,6 +40,15 @@ export function Segments<V extends string>({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth },
-  tab: { flex: 1, alignItems: 'center', paddingTop: 10, minHeight: 44, justifyContent: 'space-between' },
+  // Tabs share the row by the width of their labels, so four fit on a phone.
+  tab: {
+    flexGrow: 1,
+    flexBasis: 'auto',
+    alignItems: 'center',
+    paddingTop: 10,
+    paddingHorizontal: 4,
+    minHeight: 44,
+    justifyContent: 'space-between',
+  },
   rule: { height: 2, alignSelf: 'stretch', marginHorizontal: 8, marginTop: 8 },
 });

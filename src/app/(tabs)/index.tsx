@@ -2,11 +2,14 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { getBook, getCurrentBookId } from '@/books/books';
+import { homeHighlights } from '@/books/highlights';
 import { Button } from '@/components/controls';
 import { ChiRho } from '@/components/icons';
 import { Screen } from '@/components/screen';
 import { T } from '@/components/text';
-import { fromDayKey } from '@/lib/dates';
+import { HeroCard } from '@/home/hero-card';
+import { quoteOfTheDay, quotePool } from '@/home/quotes';
+import { dayKey, fromDayKey } from '@/lib/dates';
 import { useLastRead } from '@/reading/positions';
 import { currentStreak, progressFraction, readingStats } from '@/reading/progress';
 import { useQuery } from '@/state/data';
@@ -19,13 +22,16 @@ const dateFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'sho
 export default function HomeScreen() {
   const { colors } = useTheme();
   const { goalMinutes, restDays } = useSettings();
-  const { book, streak, stats } = useQuery(() => {
+  const { book, streak, stats, quote, day } = useQuery(() => {
     const id = getCurrentBookId();
     const current = id ? getBook(id) : null;
     return {
       book: current,
       streak: currentStreak(restDays),
       stats: readingStats(current, goalMinutes, restDays),
+      quote: quoteOfTheDay(quotePool(homeHighlights())),
+      // Re-read at midnight (the day rollover bumps data), so the art changes with the day.
+      day: dayKey(),
     };
   });
 
@@ -54,6 +60,8 @@ export default function HomeScreen() {
       <View style={styles.center}>
         <ChiRho color={colors.gilt} size={96} />
       </View>
+
+      <HeroCard quote={quote} day={day} />
 
       <View style={styles.stats}>
         <Stat value={String(streak)} label="day streak" />

@@ -31,7 +31,11 @@ export function Choices<V extends string | number>({
               styles.chip,
               { borderColor: on ? colors.rubric : colors.hairline, backgroundColor: on ? colors.rose : 'transparent' },
             ]}>
-            <T color={on ? 'rubric' : 'ink'}>{o.label}</T>
+            {/* Android's default high-quality line breaking measures Caslon a touch narrower
+                than it draws it, so a shrink-wrapped label's last word wrapped out of sight. */}
+            <T color={on ? 'rubric' : 'ink'} numberOfLines={1} textBreakStrategy="simple">
+              {o.label}
+            </T>
           </Pressable>
         );
       })}

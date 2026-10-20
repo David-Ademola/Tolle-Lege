@@ -13,18 +13,21 @@ import { Paper } from '@/components/screen';
 import { Segments } from '@/components/segments';
 import { SwipePager } from '@/components/swipe-pager';
 import { T } from '@/components/text';
+import { phases } from '@/data/phases';
 import { AddBookCard, BookCard } from '@/library/book-card';
 import { filterBookmarks, filterHighlights } from '@/library/filters';
 import { FlashcardsLink, HighlightItem } from '@/library/highlight-item';
 import { BookmarkRow, SearchHitRow } from '@/library/list-items';
+import { PhaseBlock } from '@/library/phase-list';
+import { checklist, getTicks } from '@/library/phases';
 import { getState, setState, useDataVersion, useQuery } from '@/state/data';
 import { useSettings } from '@/state/settings';
 import { useTheme } from '@/theme/theme';
 import { fonts } from '@/theme/tokens';
 
-type Segment = 'books' | 'highlights' | 'bookmarks';
+type Segment = 'books' | 'highlights' | 'bookmarks' | 'phases';
 /** Left to right, as the tabs appear; swiping moves along this order. */
-const ORDER: Segment[] = ['books', 'highlights', 'bookmarks'];
+const ORDER: Segment[] = ['books', 'highlights', 'bookmarks', 'phases'];
 
 const SEARCH_DELAY_MS = 300;
 const SEGMENT_KEY = 'librarySegment';
@@ -32,6 +35,7 @@ const PLACEHOLDER: Record<Segment, string> = {
   books: 'Search all books…',
   highlights: 'Filter highlights…',
   bookmarks: 'Filter bookmarks…',
+  phases: 'Filter texts…',
 };
 
 export default function LibraryScreen() {
@@ -39,11 +43,12 @@ export default function LibraryScreen() {
   const insets = useSafeAreaInsets();
   const { highlightLabels } = useSettings();
   const version = useDataVersion();
-  const { books, currentId, bookmarks, highlights } = useQuery(() => ({
+  const { books, currentId, bookmarks, highlights, ticks } = useQuery(() => ({
     books: listBooks(),
     currentId: getCurrentBookId(),
     bookmarks: listBookmarks(),
     highlights: listHighlights(),
+    ticks: getTicks(),
   }));
   const [segment, setSegment] = useState<Segment>(() => getState<Segment>(SEGMENT_KEY, 'books'));
   const [query, setQuery] = useState('');
@@ -156,6 +161,38 @@ export default function LibraryScreen() {
         contentContainerStyle={styles.content}
       />
     );
+  } else if (segment === 'phases') {
+    const q = query.trim().toLowerCase();
+    // Filtering keeps the texts that match, and the phases that still have some.
+    const shown = checklist(phases, books, ticks)
+      .map((p) => ({
+        ...p,
+        items: q ? p.items.filter((i) => `${i.label} ${i.note ?? ''}`.toLowerCase().includes(q)) : p.items,
+      }))
+      .filter((p) => p.items.length > 0);
+    list = (
+      <FlashList
+        data={shown}
+        keyExtractor={(p) => p.phase.id}
+        renderItem={({ item }) => (
+          <View style={column}>
+            <PhaseBlock phase={item.phase} items={item.items} />
+          </View>
+        )}
+        ListHeaderComponent={
+          <T variant="caption" style={[column, styles.status]}>
+            The six phases of the formation curriculum. Texts in your library tick themselves once read.
+          </T>
+        }
+        ListEmptyComponent={
+          <T variant="caption" style={[column, styles.status]}>
+            No texts match.
+          </T>
+        }
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+      />
+    );
   } else {
     const shown = filterBookmarks(bookmarks, query);
     list = (
@@ -203,6 +240,7 @@ export default function LibraryScreen() {
               { value: 'books', label: 'Books' },
               { value: 'highlights', label: 'Highlights', count: highlights.length },
               { value: 'bookmarks', label: 'Bookmarks', count: bookmarks.length },
+              { value: 'phases', label: 'Phases' },
             ]}
           />
         </View>

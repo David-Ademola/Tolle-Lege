@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ensureBuiltins, removeUnfinishedImports } from '@/books/books';
 import { ScriptureCardProvider } from '@/reader/scripture-card';
+import { applyScheduleOnce } from '@/reading/schedule';
 import { bibleDb } from '@/scripture/bible-db';
 import { useDayRollover } from '@/state/day-rollover';
 import { getSettings, useSettings } from '@/state/settings';
@@ -18,6 +19,7 @@ SplashScreen.preventAutoHideAsync();
 applyAppearance(getSettings().appearance);
 void removeUnfinishedImports();
 ensureBuiltins();
+applyScheduleOnce();
 // Copy the Douay-Rheims table into place now, so the first card opens at once.
 bibleDb().catch(() => {});
 
