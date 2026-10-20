@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { setCurrentBook, type Book } from '@/books/books';
+import { HOLD_MS } from '@/components/reorderable-list';
 import { T } from '@/components/text';
 import { openReader } from '@/library/open-reader';
 import { useTheme } from '@/theme/theme';
@@ -16,18 +17,59 @@ async function addBook() {
   router.push({ pathname: '/import', params: { uri: file.uri, name: file.name, mimeType: file.mimeType ?? '' } });
 }
 
-export function BookCard({ book, current, onRemove }: { book: Book; current: boolean; onRemove: () => void }) {
+export function BookCard({
+  book,
+  current,
+  onRemove,
+  onMove,
+}: {
+  book: Book;
+  current: boolean;
+  onRemove: () => void;
+  /** Moves the book one place up (-1) or down (+1); offered to screen readers in place of dragging. */
+  onMove?: (by: -1 | 1) => void;
+}) {
   const { colors } = useTheme();
   const subtitle = book.builtin
     ? book.author
     : (book.author ?? `Uploaded · ${book.sectionCount} ${book.sectionCount === 1 ? 'section' : 'sections'}`);
+  const open = () => openReader(book.id);
   return (
-    <View
-      style={[
+    // Tapping the card opens the book. A hold is for dragging it into a new
+    // place, so it must not open the book when let go.
+    <Pressable
+      onPress={open}
+      onLongPress={() => {}}
+      delayLongPress={HOLD_MS}
+      accessible={false}
+      style={({ pressed }) => [
         styles.card,
-        { backgroundColor: colors.parchment2, borderColor: current ? colors.gilt : colors.hairline },
+        {
+          backgroundColor: colors.parchment2,
+          borderColor: current ? colors.gilt : colors.hairline,
+          opacity: pressed ? 0.8 : 1,
+        },
       ]}>
-      <View style={styles.cardText}>
+      <View
+        style={styles.cardText}
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={[book.title, subtitle, current && 'reading now'].filter(Boolean).join(', ')}
+        accessibilityHint="Opens the book"
+        accessibilityActions={[
+          { name: 'activate' },
+          ...(onMove
+            ? [
+                { name: 'moveUp', label: 'Move up' },
+                { name: 'moveDown', label: 'Move down' },
+              ]
+            : []),
+        ]}
+        onAccessibilityAction={(e) => {
+          const action = e.nativeEvent.actionName;
+          if (action === 'activate') open();
+          else onMove?.(action === 'moveUp' ? -1 : 1);
+        }}>
         <T variant="heading">{book.title}</T>
         {subtitle ? <T variant="caption">{subtitle}</T> : null}
         {current && (
@@ -45,25 +87,20 @@ export function BookCard({ book, current, onRemove }: { book: Book; current: boo
         style={styles.iconButton}>
         <T style={[styles.icon, { color: current ? colors.gilt : colors.inkSoft }]}>{current ? '★' : '☆'}</T>
       </Pressable>
-      {!book.builtin && (
+      {book.builtin ? (
+        // Built-in books can't be removed; keep the stars lined up.
+        <View style={styles.removeButton} />
+      ) : (
         <Pressable
           onPress={onRemove}
-          hitSlop={8}
+          hitSlop={6}
           accessibilityRole="button"
           accessibilityLabel={`Remove ${book.title}`}
-          style={styles.iconButton}>
-          <T style={[styles.icon, { color: colors.inkSoft }]}>×</T>
+          style={styles.removeButton}>
+          <T style={[styles.removeIcon, { color: colors.inkSoft }]}>×</T>
         </Pressable>
       )}
-      <Pressable
-        onPress={() => openReader(book.id)}
-        hitSlop={8}
-        accessibilityRole="button"
-        accessibilityLabel={`Read ${book.title}`}
-        style={styles.iconButton}>
-        <T style={[styles.icon, { color: colors.rubric }]}>›</T>
-      </Pressable>
-    </View>
+    </Pressable>
   );
 }
 
@@ -90,12 +127,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 6,
     padding: 14,
-    marginBottom: 10,
     gap: 4,
   },
   cardText: { flex: 1, gap: 2 },
   iconButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   icon: { fontSize: 22, lineHeight: 26 },
+  removeButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  removeIcon: { fontSize: 32, lineHeight: 36 },
   add: {
     borderWidth: 1,
     borderStyle: 'dashed',

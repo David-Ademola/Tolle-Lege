@@ -7,7 +7,9 @@ import type { ParaRow } from '@/reading/chunk';
 import { spanInPara } from '@/reading/spans';
 import { DropCapParagraph } from '@/reader/drop-cap-paragraph';
 import type { ReadingStyle } from '@/reader/reading-style';
+import { useScriptureCard } from '@/reader/scripture-card';
 import { sentenceKey, useInteraction } from '@/reader/selection';
+import { findScriptureRefs } from '@/scripture/refs';
 import { rangeAt, sentenceRanges } from '@/text/sentences';
 import { fonts, highlightColors } from '@/theme/tokens';
 
@@ -21,7 +23,8 @@ export type Mark = { start: number; end: number; kind: MarkKind };
 /**
  * One paragraph of book text, shared by Today and the full-text reader:
  * the section's chapter heading and § label when the paragraph opens a
- * section, an optional drop cap, and marked spans.
+ * section, an optional drop cap, and marked spans. Scripture references
+ * show in gilt and open a Douay-Rheims card instead of selecting.
  */
 export function ParagraphView({
   para,
@@ -53,7 +56,9 @@ export function ParagraphView({
   const text = raw.trim();
 
   const interaction = useInteraction();
+  const showCard = useScriptureCard();
   const sentences = useMemo(() => sentenceRanges(para.text), [para.text]);
+  const refs = useMemo(() => (showCard ? findScriptureRefs(para.text) : []), [showCard, para.text]);
   const highlights = useMemo(
     () =>
       (interaction?.highlightsByPara.get(para.idx) ?? [])
@@ -72,7 +77,7 @@ export function ParagraphView({
    * piece of a sentence, coloured by highlights, selection and find marks.
    */
   const renderRange = (a: number, b: number): ReactNode => {
-    if (!interaction && marks.length === 0) return text.slice(a, b);
+    if (!interaction && marks.length === 0 && refs.length === 0) return text.slice(a, b);
     // Everything below works in offsets of the full paragraph text.
     const from = a + offset;
     const to = b + offset;
@@ -81,6 +86,7 @@ export function ParagraphView({
     if (interaction) sentences.forEach((r) => (add(r.start), add(r.end)));
     highlights.forEach((h) => (add(h.range.start), add(h.range.end)));
     marks.forEach((m) => (add(m.start), add(m.end)));
+    refs.forEach((r) => (add(r.start), add(r.end)));
     const points = [...cuts].sort((x, y) => x - y);
 
     const out: ReactNode[] = [];
@@ -91,27 +97,32 @@ export function ParagraphView({
       const selected = !!interaction && interaction.selectedKeys.has(sentenceKey(para.idx, sentence.start));
       const hl = highlights.findLast((h) => h.range.start <= x && x < h.range.end);
       const mark = marks.find((m) => m.start <= x && x < m.end);
+      const ref = refs.find((r) => r.start <= x && x < r.end);
       const style: TextStyle = {
         ...(hl && { backgroundColor: highlightColors[hl.color]?.wash }),
         ...(selected && { textDecorationLine: 'underline', ...(!hl && { backgroundColor: SELECTED_TINT }) }),
+        ...(ref && { color: colors.gilt }),
         ...(mark && markStyle(mark.kind)),
       };
       out.push(
         <Text
           key={x}
           style={style}
+          accessibilityRole={ref ? 'link' : undefined}
           onPress={
-            interaction
-              ? () =>
-                  interaction.toggle({
-                    para: para.idx,
-                    sectionIdx: para.sectionIdx,
-                    paraIdx: para.paraIdx,
-                    start: sentence.start,
-                    end: sentence.end,
-                    text: para.text.slice(sentence.start, sentence.end).trim(),
-                  })
-              : undefined
+            ref && showCard
+              ? (e) => showCard(ref, { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY })
+              : interaction
+                ? () =>
+                    interaction.toggle({
+                      para: para.idx,
+                      sectionIdx: para.sectionIdx,
+                      paraIdx: para.paraIdx,
+                      start: sentence.start,
+                      end: sentence.end,
+                      text: para.text.slice(sentence.start, sentence.end).trim(),
+                    })
+                : undefined
           }>
           {piece}
         </Text>,

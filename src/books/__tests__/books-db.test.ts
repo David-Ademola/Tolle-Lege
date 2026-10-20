@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
 import { BookWriter } from '@/books/book-writer';
-import { ensureBuiltins, getSections, listBooks, removeBook, removeUnfinishedImports } from '@/books/books';
+import { ensureBuiltins, getSections, listBooks, moveBook, removeBook, removeUnfinishedImports } from '@/books/books';
 import { searchBooks, snippet } from '@/books/search';
 import { getDb } from '@/db/database';
 
@@ -73,5 +73,34 @@ describe('snippet', () => {
     expect(s.before.startsWith('…')).toBe(true);
     expect(s.after.endsWith('…')).toBe(true);
     expect((s.before + s.match + s.after).length).toBeLessThanOrEqual(134);
+  });
+});
+
+describe('library order', () => {
+  const titles = () => listBooks().map((b) => b.title);
+  const add = async (title: string) => {
+    const writer = BookWriter.create({ title, author: null });
+    writer.append([{ text: `${title} text.` }]);
+    await writer.finish();
+    return writer.bookId;
+  };
+
+  it('lists new books last, and keeps the order the user arranges', async () => {
+    ensureBuiltins();
+    const a = await add('Alpha');
+    await add('Beta');
+    expect(titles()).toEqual(['Dei Verbum', 'Alpha', 'Beta']);
+
+    moveBook(a, 2);
+    expect(titles()).toEqual(['Dei Verbum', 'Beta', 'Alpha']);
+    moveBook('dei-verbum', 1);
+    expect(titles()).toEqual(['Beta', 'Dei Verbum', 'Alpha']);
+
+    // A later import still goes to the end; removing one closes the gap.
+    await add('Gamma');
+    expect(titles()).toEqual(['Beta', 'Dei Verbum', 'Alpha', 'Gamma']);
+    await removeBook(a);
+    moveBook('dei-verbum', 0);
+    expect(titles()).toEqual(['Dei Verbum', 'Beta', 'Gamma']);
   });
 });

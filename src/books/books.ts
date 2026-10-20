@@ -43,10 +43,11 @@ type BookRow = Omit<Book, 'builtin' | 'hasArticles'> & { builtin: number; hasArt
 
 const toBook = (r: BookRow): Book => ({ ...r, builtin: !!r.builtin, hasArticles: !!r.hasArticles });
 
-/** Creates the book row, hidden (ready = 0) until `FINISH_BOOK_SQL` runs. */
+/** Creates the book row, last in the library, hidden (ready = 0) until `FINISH_BOOK_SQL` runs. */
 export const INSERT_BOOK_SQL = `INSERT INTO books
-  (id, num, title, author, builtin, has_articles, section_count, paragraph_count, word_count, added_at, ready)
-  VALUES (?, (SELECT COALESCE(MAX(num), 0) + 1 FROM books), ?, ?, ?, 0, 0, 0, 0, ?, 0)`;
+  (id, num, sort_order, title, author, builtin, has_articles, section_count, paragraph_count, word_count, added_at, ready)
+  VALUES (?, (SELECT COALESCE(MAX(num), 0) + 1 FROM books), (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM books),
+    ?, ?, ?, 0, 0, 0, 0, ?, 0)`;
 export const FINISH_BOOK_SQL = `UPDATE books
   SET has_articles = ?, section_count = ?, paragraph_count = ?, word_count = ?, ready = 1 WHERE id = ?`;
 
@@ -128,10 +129,25 @@ export function ensureBuiltins() {
   });
 }
 
+/** Books in the order the user arranged them, which the Library and Today's chips share. */
 export function listBooks(): Book[] {
   return getDb()
-    .getAllSync<BookRow>(`SELECT ${BOOK_COLUMNS} FROM books WHERE ready = 1 ORDER BY builtin DESC, added_at`)
+    .getAllSync<BookRow>(`SELECT ${BOOK_COLUMNS} FROM books WHERE ready = 1 ORDER BY sort_order, num`)
     .map(toBook);
+}
+
+/** Moves a book to position `to` in that order. */
+export function moveBook(bookId: string, to: number) {
+  const ids = listBooks().map((b) => b.id);
+  const from = ids.indexOf(bookId);
+  if (from < 0 || to === from) return;
+  ids.splice(from, 1);
+  ids.splice(Math.max(0, Math.min(to, ids.length)), 0, bookId);
+  const db = getDb();
+  db.withTransactionSync(() => {
+    ids.forEach((id, i) => db.runSync('UPDATE books SET sort_order = ? WHERE id = ?', i + 1, id));
+  });
+  bumpData();
 }
 
 export function getBook(id: string): Book | null {

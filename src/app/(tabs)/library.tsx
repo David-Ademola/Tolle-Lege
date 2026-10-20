@@ -4,10 +4,11 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { listBookmarks } from '@/books/bookmarks';
-import { getCurrentBookId, listBooks, removeBook, type Book } from '@/books/books';
+import { getCurrentBookId, listBooks, moveBook, removeBook, type Book } from '@/books/books';
 import { listHighlights } from '@/books/highlights';
 import { MIN_QUERY, searchBooks, type SearchHit } from '@/books/search';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { ReorderableList } from '@/components/reorderable-list';
 import { Paper } from '@/components/screen';
 import { Segments } from '@/components/segments';
 import { SwipePager } from '@/components/swipe-pager';
@@ -98,21 +99,33 @@ export default function LibraryScreen() {
       />
     );
   } else if (segment === 'books') {
+    // Hold a book to drag it into place; Today's book chips follow this order.
     list = (
-      <FlashList
+      <ReorderableList
         data={books}
         keyExtractor={(b) => b.id}
-        renderItem={({ item }) => (
-          <View style={column}>
-            <BookCard book={item} current={item.id === currentId} onRemove={() => setRemoving(item)} />
-          </View>
+        onMove={(from, to) => moveBook(books[from].id, to)}
+        gap={10}
+        rowStyle={column}
+        liftStyle={[styles.lift, { backgroundColor: colors.parchment2 }]}
+        renderItem={(item, index) => (
+          <BookCard
+            book={item}
+            current={item.id === currentId}
+            onRemove={() => setRemoving(item)}
+            onMove={(by) => moveBook(item.id, index + by)}
+          />
         )}
-        ListFooterComponent={
+        footer={
           <View style={column}>
             <AddBookCard />
+            {books.length > 1 && (
+              <T variant="caption" style={styles.hint}>
+                Hold a book to move it.
+              </T>
+            )}
           </View>
         }
-        keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
       />
     );
@@ -234,4 +247,6 @@ const styles = StyleSheet.create({
   },
   content: { paddingTop: 14, paddingBottom: 32 },
   status: { paddingVertical: 8 },
+  lift: { borderRadius: 6 },
+  hint: { textAlign: 'center', marginTop: 12 },
 });

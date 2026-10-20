@@ -94,6 +94,13 @@ const migrations: string[] = [
      created_at INTEGER NOT NULL
    );
    CREATE INDEX highlights_by_book ON highlights (book_id, start_para);`,
+  // sort_order: the user's arrangement of the library (and of Today's book
+  // chips), starting from the order books were listed in before.
+  `ALTER TABLE books ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0;
+   UPDATE books SET sort_order = (
+     SELECT r FROM (SELECT id, ROW_NUMBER() OVER (ORDER BY builtin DESC, added_at, num) AS r FROM books) o
+     WHERE o.id = books.id
+   );`,
 ];
 
 /** Full-text rows are keyed by book number and paragraph index. */

@@ -7,6 +7,8 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ensureBuiltins, removeUnfinishedImports } from '@/books/books';
+import { ScriptureCardProvider } from '@/reader/scripture-card';
+import { bibleDb } from '@/scripture/bible-db';
 import { useDayRollover } from '@/state/day-rollover';
 import { getSettings, useSettings } from '@/state/settings';
 import { applyAppearance, useTheme } from '@/theme/theme';
@@ -16,6 +18,8 @@ SplashScreen.preventAutoHideAsync();
 applyAppearance(getSettings().appearance);
 void removeUnfinishedImports();
 ensureBuiltins();
+// Copy the Douay-Rheims table into place now, so the first card opens at once.
+bibleDb().catch(() => {});
 
 export default function RootLayout() {
   const { appearance } = useSettings();
@@ -52,10 +56,12 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <ThemeProvider value={navTheme}>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-        {/* The spec allows motion only for tab changes and bottom sheets. */}
-        <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
-          <Stack.Screen name="import" options={{ presentation: 'modal', gestureEnabled: false }} />
-        </Stack>
+        <ScriptureCardProvider>
+          {/* The spec allows motion only for tab changes and bottom sheets. */}
+          <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
+            <Stack.Screen name="import" options={{ presentation: 'modal', gestureEnabled: false }} />
+          </Stack>
+        </ScriptureCardProvider>
       </ThemeProvider>
     </GestureHandlerRootView>
   );

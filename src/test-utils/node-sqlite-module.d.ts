@@ -6,7 +6,7 @@ declare module 'node:sqlite' {
     all(...params: unknown[]): unknown[];
   }
   export class DatabaseSync {
-    constructor(path: string);
+    constructor(path: string, options?: { readOnly?: boolean });
     exec(sql: string): void;
     prepare(sql: string): StatementSync;
   }

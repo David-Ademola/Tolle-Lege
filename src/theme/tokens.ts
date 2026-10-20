@@ -72,4 +72,6 @@ export const motion = {
   chipSlideMs: 200,
   /** Swiping between books on Today, or between Library sections. */
   pageSlideMs: 180,
+  /** Library books stepping aside, and settling, while one is dragged into a new place. */
+  reorderMs: 180,
 } as const;
