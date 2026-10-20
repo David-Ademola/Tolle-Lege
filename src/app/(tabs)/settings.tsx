@@ -1,12 +1,17 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { listBooks, setCurrentBook } from '@/books/books';
 import { BookPicker } from '@/components/book-picker';
 import { Card, Choices, Stepper, WeekdayToggles } from '@/components/controls';
+import { TimePicker } from '@/components/time-picker';
 import { Screen } from '@/components/screen';
 import { SectionHeading, T } from '@/components/text';
-import { dayKey, weekdayOf } from '@/lib/dates';
+import { addDays, dayKey, weekdayOf } from '@/lib/dates';
+import { allowNotifications, useReminderAccess } from '@/reminder/permissions';
+import { testReminder, useReminderState, type ReminderState } from '@/reminder/reminder';
+import { chooseAlarmSound, MAX_SOUND_BYTES, resetAlarmSound } from '@/reminder/sound';
 import { useQuery } from '@/state/data';
 import {
   GOAL_CHOICES,
@@ -29,6 +34,35 @@ const APPEARANCE: { value: Appearance; label: string }[] = [
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
+/** What to say about the alarm, and the setup link if something is missing. */
+function alarmStatus(
+  alarm: ReminderState,
+  access: { notifications: boolean; exact: boolean },
+): { text: string; link: string | null } {
+  if (alarm.kind === 'unavailable') {
+    return { text: 'This build of the app has no alarm. Install the latest build to turn it on.', link: null };
+  }
+  if (alarm.kind === 'failed') return { text: `The alarm couldn’t be set: ${alarm.message}`, link: null };
+  if (!access.notifications)
+    return { text: 'Notifications are off, so the alarm can’t ring.', link: 'Set up the alarm' };
+  if (alarm.kind === 'pending') return { text: '', link: null };
+  if (alarm.at === null) return { text: 'No alarm: every day is a rest day.', link: null };
+  const lead = alarm.readToday ? 'Today’s reading is done, so the next alarm is' : 'Next alarm:';
+  const next = `${lead} ${whenText(alarm.at)}.`;
+  return access.exact
+    ? { text: next, link: null }
+    : { text: `${next} Without exact timing, Android may ring it late.`, link: 'Allow exact timing' };
+}
+
+/** "Today at 19:00", "Tomorrow at 19:00", "Sunday at 19:00". */
+function whenText(at: number): string {
+  const date = new Date(at);
+  const day = dayKey(date);
+  const time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  const name = day === dayKey() ? 'Today' : day === addDays(dayKey(), 1) ? 'Tomorrow' : DAY_NAMES[date.getDay()];
+  return `${name} at ${time}`;
+}
+
 const PREVIEW =
   'Hearing the word of God with reverence and proclaiming it with faith, the sacred synod takes its direction from these words of St. John.';
 
@@ -39,6 +73,23 @@ export default function SettingsScreen() {
   const books = useQuery(() => listBooks());
   /** Weekday whose book is being chosen. */
   const [picking, setPicking] = useState<number | null>(null);
+  const [choosingTime, setChoosingTime] = useState(false);
+  const [soundNote, setSoundNote] = useState<string | null>(null);
+  const access = useReminderAccess();
+  const reminderStatus = alarmStatus(useReminderState(), access);
+
+  const pickSound = async () => {
+    setSoundNote(null);
+    const result = await chooseAlarmSound();
+    if (result === 'too-large') {
+      setSoundNote(`That file is over ${MAX_SOUND_BYTES / 1024 / 1024} MB. Choose a shorter sound.`);
+    }
+  };
+
+  const test = async () => {
+    if (!access.notifications) await allowNotifications();
+    await testReminder();
+  };
 
   const schedule = (weekday: number, id: string | null) => {
     updateSettings({ weeklySchedule: s.weeklySchedule.map((b, i) => (i === weekday ? id : b)) });
@@ -57,6 +108,52 @@ export default function SettingsScreen() {
         value={s.goalMinutes}
         onChange={(goalMinutes) => updateSettings({ goalMinutes })}
       />
+
+      <SectionHeading>Reminder</SectionHeading>
+      <Pressable
+        onPress={() => setChoosingTime(true)}
+        accessibilityRole="button"
+        accessibilityLabel={`Reminder time, ${s.reminderTime}`}
+        style={({ pressed }) => [styles.dayRow, { borderBottomColor: colors.hairline, opacity: pressed ? 0.7 : 1 }]}>
+        <T style={styles.dayBook}>Reminder time</T>
+        <T color="rubric">{s.reminderTime} ›</T>
+      </Pressable>
+      <T variant="caption" style={styles.status}>
+        {reminderStatus.text}
+        {reminderStatus.link && (
+          <T variant="caption" color="rubric" onPress={() => router.push('/reminder-setup')} accessibilityRole="link">
+            {` ${reminderStatus.link}`}
+          </T>
+        )}
+      </T>
+      <TimePicker
+        visible={choosingTime}
+        title="Reminder time"
+        value={s.reminderTime}
+        onChange={(reminderTime) => updateSettings({ reminderTime })}
+        onClose={() => setChoosingTime(false)}
+      />
+
+      <SectionHeading>Alarm sound</SectionHeading>
+      <T>{s.alarmSoundName ?? 'Your phone’s alarm tone'}</T>
+      <View style={styles.soundActions}>
+        <T color="rubric" variant="italic" onPress={() => void pickSound()} accessibilityRole="button">
+          Choose a sound…
+        </T>
+        {s.alarmSoundUri && (
+          <T color="rubric" variant="italic" onPress={resetAlarmSound} accessibilityRole="button">
+            Use default
+          </T>
+        )}
+        <T color="rubric" variant="italic" onPress={() => void test()} accessibilityRole="button">
+          Test
+        </T>
+      </View>
+      {soundNote && (
+        <T variant="caption" color="rubric">
+          {soundNote}
+        </T>
+      )}
 
       <SectionHeading>Appearance</SectionHeading>
       <Choices
@@ -185,6 +282,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   dayName: { width: 100 },
+  status: { marginTop: 8 },
+  soundActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 20, marginTop: 8, marginBottom: 8, minHeight: 32 },
   dayBook: { flex: 1 },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
   dot: { width: 18, height: 18, borderRadius: 9 },

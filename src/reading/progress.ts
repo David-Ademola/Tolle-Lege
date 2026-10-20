@@ -81,6 +81,11 @@ export function isDoneToday(bookId: string, day: DayKey = dayKey()): boolean {
   return todaysLog(bookId, day) !== null;
 }
 
+/** Whether any book's reading was marked complete on a day; the reminder skips such days. */
+export function readOnDay(day: DayKey = dayKey()): boolean {
+  return getDb().getFirstSync('SELECT 1 AS done FROM reading_log WHERE day = ? LIMIT 1', day) !== null;
+}
+
 export function progressFraction(book: Book): number {
   return book.wordCount === 0 ? 0 : Math.min(1, book.position / book.wordCount);
 }

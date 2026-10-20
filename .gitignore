@@ -42,3 +42,7 @@ example
 /ios
 /android
 /src/import/generated/
+
+# local native module build output
+/modules/*/android/build/
+/modules/*/android/.gradle/

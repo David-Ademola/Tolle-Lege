@@ -1,12 +1,21 @@
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
+import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { HomeIcon, LibraryIcon, SettingsIcon, TodayIcon } from '@/components/icons';
+import { markReminderSetupOffered, shouldOfferReminderSetup } from '@/reminder/permissions';
 import { useTheme } from '@/theme/theme';
 import { motion } from '@/theme/tokens';
 
 export default function TabLayout() {
   const { colors } = useTheme();
+
+  // Offer the daily reminder once, on first launch, if Android hasn't allowed it yet.
+  useEffect(() => {
+    if (!shouldOfferReminderSetup()) return;
+    markReminderSetupOffered();
+    router.push('/reminder-setup');
+  }, []);
 
   return (
     <Tabs

@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ensureBuiltins, removeUnfinishedImports } from '@/books/books';
 import { ScriptureCardProvider } from '@/reader/scripture-card';
 import { applyScheduleOnce } from '@/reading/schedule';
+import { useReminderSync } from '@/reminder/reminder';
 import { bibleDb } from '@/scripture/bible-db';
 import { useDayRollover } from '@/state/day-rollover';
 import { getSettings, useSettings } from '@/state/settings';
@@ -27,6 +28,7 @@ export default function RootLayout() {
   const { appearance } = useSettings();
   const { scheme, colors } = useTheme();
   useDayRollover();
+  useReminderSync();
 
   useEffect(() => applyAppearance(appearance), [appearance]);
 
@@ -62,6 +64,7 @@ export default function RootLayout() {
           {/* The spec allows motion only for tab changes and bottom sheets. */}
           <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
             <Stack.Screen name="import" options={{ presentation: 'modal', gestureEnabled: false }} />
+            <Stack.Screen name="reminder-setup" options={{ presentation: 'modal' }} />
           </Stack>
         </ScriptureCardProvider>
       </ThemeProvider>

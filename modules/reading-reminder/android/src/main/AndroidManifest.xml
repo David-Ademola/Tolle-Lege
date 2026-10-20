@@ -1,0 +1,41 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Android 13+: the reminder is a notification. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- Android 12+: ring at the chosen minute, as an alarm clock; the user grants it in system settings. -->
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+  <!-- Alarms are cleared on reboot; set the next one again. -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+  <application>
+    <receiver
+      android:name="expo.modules.readingreminder.ReminderReceiver"
+      android:exported="false" />
+
+    <receiver
+      android:name="expo.modules.readingreminder.StopReceiver"
+      android:exported="false" />
+
+    <receiver
+      android:name="expo.modules.readingreminder.RescheduleReceiver"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+      </intent-filter>
+    </receiver>
+
+    <!-- Lets the system read the user's alarm sound from app storage. -->
+    <provider
+      android:name="expo.modules.readingreminder.ReminderSoundProvider"
+      android:authorities="${applicationId}.readingreminder.sounds"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/reading_reminder_sounds" />
+    </provider>
+  </application>
+</manifest>
