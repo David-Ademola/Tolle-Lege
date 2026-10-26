@@ -114,6 +114,7 @@ export default function TodayScreen() {
                   key={b.id}
                   onPress={() => setCurrentBook(b.id)}
                   onLayout={(e) => chipX.current.set(b.id, e.nativeEvent.layout.x)}
+                  hitSlop={{ top: 4, bottom: 4 }}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
                   style={[
@@ -233,8 +234,10 @@ const styles = StyleSheet.create({
   chipBar: { position: 'absolute', left: 0, right: 0, zIndex: 1 },
   // Vertical padding leaves room for the pills' shadows.
   chips: { gap: 8, paddingHorizontal: 16, paddingVertical: 6 },
+  // At least the pill height; taller with large system text rather than clipping it.
   chip: {
-    height: CHIP_HEIGHT,
+    minHeight: CHIP_HEIGHT,
+    paddingVertical: 4,
     maxWidth: 240,
     paddingHorizontal: 16,
     borderWidth: 1,

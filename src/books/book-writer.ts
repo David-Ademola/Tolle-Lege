@@ -21,9 +21,10 @@ export class BookWriter {
     this.builder = new BookBuilder(bookId);
   }
 
-  static create(meta: { title: string; author: string | null }): BookWriter {
-    const id = `book-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-    getDb().runSync(INSERT_BOOK_SQL, id, meta.title, meta.author, 0, Date.now());
+  /** A new, hidden book. A restored backup passes the book's original id and date. */
+  static create(meta: { title: string; author: string | null }, restore?: { id: string; addedAt: number }): BookWriter {
+    const id = restore?.id ?? `book-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    getDb().runSync(INSERT_BOOK_SQL, id, meta.title, meta.author, 0, restore?.addedAt ?? Date.now());
     return new BookWriter(id, bookNum(id));
   }
 

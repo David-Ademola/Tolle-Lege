@@ -25,6 +25,7 @@ export function Choices<V extends string | number>({
           <Pressable
             key={String(o.value)}
             onPress={() => onChange(o.value)}
+            hitSlop={4}
             accessibilityRole="radio"
             accessibilityState={{ selected: on }}
             style={[
@@ -181,7 +182,7 @@ const styles = StyleSheet.create({
   stepRow: { minHeight: 48 },
   stepBtn: { width: 40, height: 40, borderWidth: 1, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   stepValue: { minWidth: 56, textAlign: 'center' },
-  day: { flex: 1, height: 40, borderWidth: 1, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
+  day: { flex: 1, minHeight: 44, borderWidth: 1, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   card: { borderWidth: 1, borderRadius: 6, padding: 16 },
   button: {
     borderWidth: 1,

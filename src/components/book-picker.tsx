@@ -37,7 +37,7 @@ export function BookPicker({
       onRequestClose={onClose}
       statusBarTranslucent
       navigationBarTranslucent>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close" />
+      <Pressable style={styles.backdrop} onPress={onClose} importantForAccessibility="no" />
       <Animated.View
         entering={SlideInDown.duration(motion.sheetMs)}
         style={[

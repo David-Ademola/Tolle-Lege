@@ -54,11 +54,7 @@ export function DropCapParagraph({
   const split = measured ?? rest.length;
 
   return (
-    <View
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      style={measured === null ? styles.hidden : undefined}
-      accessible
-      accessibilityLabel={text}>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={measured === null ? styles.hidden : undefined}>
       <View style={[styles.row, { minHeight: lineHeight * 2 }]}>
         <View
           style={[styles.cap, { height: lineHeight * 2 }]}

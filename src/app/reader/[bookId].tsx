@@ -214,7 +214,11 @@ function Reader({ book, para, q, flash }: { book: Book; para?: string; q?: strin
           chrome.style,
         ]}>
         <View style={styles.titleRow}>
-          <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back">
+          <Pressable
+            onPress={() => router.back()}
+            hitSlop={{ top: 10, bottom: 10, left: 18, right: 18 }}
+            accessibilityRole="button"
+            accessibilityLabel="Back">
             <T variant="title" color="rubric">
               ‹
             </T>

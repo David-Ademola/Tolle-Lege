@@ -29,6 +29,12 @@ export function saveLastRead(bookId: string, para: number) {
   listeners.forEach((l) => l());
 }
 
+/** Re-reads the last place after progress is reset or a backup restored. */
+export function reloadLastRead() {
+  last = undefined;
+  listeners.forEach((l) => l());
+}
+
 export function useLastRead(): LastRead | null {
   return useSyncExternalStore((l) => {
     listeners.add(l);

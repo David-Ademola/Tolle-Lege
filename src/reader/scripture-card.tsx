@@ -89,56 +89,69 @@ function ScriptureCard({ card, onDismiss }: { card: CardState; onDismiss: () => 
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={onDismiss}>
-      <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss} accessibilityLabel="Close Scripture card">
-        {passages !== null && (
-          <View
-            onLayout={(e) => setCardHeight(e.nativeEvent.layout.height)}
-            style={[
-              styles.card,
-              {
-                left,
-                top,
-                width: cardWidth,
-                maxHeight: maxBottom - minTop,
-                backgroundColor: colors.parchment,
-                borderColor: colors.gilt,
-                opacity: cardHeight === null ? 0 : 1,
-              },
-            ]}>
-            {passages === 'error' ? (
-              <Text style={[body, styles.note, { color: colors.inkSoft }]}>
-                The Scripture text could not be opened.
-              </Text>
-            ) : (
-              <ScrollView bounces={false}>
-                {passages.map((passage, p) => (
-                  <View key={passage.title}>
-                    {p > 0 && <View style={[styles.rule, { backgroundColor: colors.gilt }]} />}
-                    <Text style={[styles.title, { fontSize: size, color: colors.rubric }]} accessibilityRole="header">
-                      {passage.title}
+      <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss} accessibilityLabel="Close Scripture card" />
+      {passages !== null && (
+        // The card closes on a tap too: a tap anywhere dismisses. Screen readers hear its text as one item.
+        <Pressable
+          onPress={onDismiss}
+          accessible
+          accessibilityLabel={spoken(passages)}
+          accessibilityHint="Double-tap to close"
+          accessibilityViewIsModal
+          onLayout={(e) => setCardHeight(e.nativeEvent.layout.height)}
+          style={[
+            styles.card,
+            {
+              left,
+              top,
+              width: cardWidth,
+              maxHeight: maxBottom - minTop,
+              backgroundColor: colors.parchment,
+              borderColor: colors.gilt,
+              opacity: cardHeight === null ? 0 : 1,
+            },
+          ]}>
+          {passages === 'error' ? (
+            <Text style={[body, styles.note, { color: colors.inkSoft }]}>{ERROR}</Text>
+          ) : (
+            <ScrollView bounces={false}>
+              {passages.map((passage, p) => (
+                <View key={passage.title}>
+                  {p > 0 && <View style={[styles.rule, { backgroundColor: colors.gilt }]} />}
+                  <Text style={[styles.title, { fontSize: size, color: colors.rubric }]} accessibilityRole="header">
+                    {passage.title}
+                  </Text>
+                  {passage.verses.length === 0 ? (
+                    <Text style={[body, styles.note, { color: colors.inkSoft }]}>{NOT_FOUND}</Text>
+                  ) : (
+                    <Text style={body}>
+                      {passage.verses.map((v, i) => (
+                        <Text key={`${v.chapter}:${v.verse}`}>
+                          <Text style={{ color: colors.gilt }}>{superscript(v.verse)}</Text>
+                          {v.text}
+                          {i < passage.verses.length - 1 ? ' ' : passage.more ? ' …' : ''}
+                        </Text>
+                      ))}
                     </Text>
-                    {passage.verses.length === 0 ? (
-                      <Text style={[body, styles.note, { color: colors.inkSoft }]}>{NOT_FOUND}</Text>
-                    ) : (
-                      <Text style={body}>
-                        {passage.verses.map((v, i) => (
-                          <Text key={`${v.chapter}:${v.verse}`}>
-                            <Text style={{ color: colors.gilt }}>{superscript(v.verse)}</Text>
-                            {v.text}
-                            {i < passage.verses.length - 1 ? ' ' : passage.more ? ' …' : ''}
-                          </Text>
-                        ))}
-                      </Text>
-                    )}
-                  </View>
-                ))}
-              </ScrollView>
-            )}
-          </View>
-        )}
-      </Pressable>
+                  )}
+                </View>
+              ))}
+            </ScrollView>
+          )}
+        </Pressable>
+      )}
     </Modal>
   );
+}
+
+const ERROR = 'The Scripture text could not be opened.';
+
+/** The card read aloud: each title, then its verses with their numbers. */
+function spoken(passages: Passage[] | 'error'): string {
+  if (passages === 'error') return ERROR;
+  return passages
+    .map((p) => [p.title, ...(p.verses.length ? p.verses.map((v) => `${v.verse}. ${v.text}`) : [NOT_FOUND])].join(' '))
+    .join('. ');
 }
 
 const styles = StyleSheet.create({

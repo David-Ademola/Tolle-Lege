@@ -94,7 +94,7 @@ export function SelectionSheet({
             <View style={[styles.ring, { borderColor: current === i ? colors.rubric : 'transparent' }]}>
               <View style={[styles.dot, { backgroundColor: c.dot }]} />
             </View>
-            <T variant="caption" numberOfLines={1} style={styles.label}>
+            <T variant="caption" numberOfLines={2} style={styles.label}>
               {highlightLabels[i] ?? c.name}
             </T>
           </Pressable>
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   color: { flex: 1, alignItems: 'center', gap: 2 },
   ring: { width: 34, height: 34, borderRadius: 17, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 24, height: 24, borderRadius: 12 },
-  label: { fontSize: 11, lineHeight: 14, maxWidth: 52, textAlign: 'center' },
+  label: { fontSize: 11, lineHeight: 14, maxWidth: '100%', paddingHorizontal: 1, textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   check: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40 },
   box: { width: 20, height: 20, borderWidth: 1.5, borderRadius: 3, alignItems: 'center', justifyContent: 'center' },

@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { StyleSheet, Text, View, type TextStyle } from 'react-native';
+import { Dimensions, StyleSheet, Text, View, type AccessibilityActionEvent, type TextStyle } from 'react-native';
 
 import type { Section } from '@/books/books';
 import { highlightSpan } from '@/books/highlights';
@@ -66,6 +66,42 @@ export function ParagraphView({
         .filter((h): h is { color: number; range: { start: number; end: number } } => h.range !== null),
     [interaction, para.idx, para.text.length],
   );
+
+  // Screen readers can't tap a sentence, so the paragraph offers the same
+  // things as actions: select it (opening the highlight sheet), and open
+  // each Scripture reference in view.
+  const textEnd = offset + text.length;
+  const shownSentences = sentences.filter((r) => r.start < textEnd && r.end > offset);
+  const shownRefs = refs.filter((r) => r.start >= offset && r.end <= textEnd);
+  const allSelected =
+    !!interaction &&
+    shownSentences.length > 0 &&
+    shownSentences.every((r) => interaction.selectedKeys.has(sentenceKey(para.idx, r.start)));
+  const a11yActions = [
+    ...(interaction && shownSentences.length > 0
+      ? [{ name: 'select', label: allSelected ? 'Deselect this paragraph' : 'Select this paragraph' }]
+      : []),
+    ...shownRefs.map((r, i) => ({ name: `ref-${i}`, label: `Open ${para.text.slice(r.start, r.end)}` })),
+  ];
+  const onA11yAction = (e: AccessibilityActionEvent) => {
+    const name = e.nativeEvent.actionName;
+    if (name === 'select' && interaction) {
+      for (const r of shownSentences) {
+        if (interaction.selectedKeys.has(sentenceKey(para.idx, r.start)) !== allSelected) continue;
+        interaction.toggle({
+          para: para.idx,
+          sectionIdx: para.sectionIdx,
+          paraIdx: para.paraIdx,
+          start: r.start,
+          end: r.end,
+          text: para.text.slice(r.start, r.end).trim(),
+        });
+      }
+    } else if (name.startsWith('ref-') && showCard) {
+      const { width, height } = Dimensions.get('window');
+      showCard(shownRefs[Number(name.slice(4))], { x: width / 2, y: height / 2 });
+    }
+  };
 
   const markStyle = (kind: MarkKind): TextStyle =>
     kind === 'find-current'
@@ -139,13 +175,19 @@ export function ParagraphView({
           § {section.articleNumber}
         </Text>
       )}
-      {dropCap ? (
-        <DropCapParagraph text={text} style={style} renderRange={renderRange} />
-      ) : (
-        <Text style={{ fontFamily: fonts.book, fontSize, lineHeight, color: colors.ink, includeFontPadding: false }}>
-          {renderRange(0, text.length)}
-        </Text>
-      )}
+      <View
+        accessible
+        accessibilityLabel={text}
+        accessibilityActions={a11yActions}
+        onAccessibilityAction={onA11yAction}>
+        {dropCap ? (
+          <DropCapParagraph text={text} style={style} renderRange={renderRange} />
+        ) : (
+          <Text style={{ fontFamily: fonts.book, fontSize, lineHeight, color: colors.ink, includeFontPadding: false }}>
+            {renderRange(0, text.length)}
+          </Text>
+        )}
+      </View>
     </View>
   );
 }

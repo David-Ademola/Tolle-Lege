@@ -72,7 +72,7 @@ export function TimePicker({
       }}
       statusBarTranslucent
       navigationBarTranslucent>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close" />
+      <Pressable style={styles.backdrop} onPress={onClose} importantForAccessibility="no" />
       <Animated.View
         entering={SlideInDown.duration(motion.sheetMs)}
         style={[
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   cell: {
     width: '15%',
     flexGrow: 1,
-    height: 40,
+    minHeight: 44,
     borderWidth: 1,
     borderRadius: 4,
     alignItems: 'center',

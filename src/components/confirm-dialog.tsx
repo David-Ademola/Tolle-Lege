@@ -23,11 +23,12 @@ export function ConfirmDialog({
   const { colors } = useTheme();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel} statusBarTranslucent>
-      <Pressable style={styles.backdrop} onPress={onCancel} accessibilityLabel="Dismiss">
-        <Pressable
+      <View style={styles.backdrop}>
+        {/* A tap outside cancels; screen readers use Cancel or the back gesture. */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} importantForAccessibility="no" />
+        <View
           style={[styles.card, { backgroundColor: colors.parchment, borderColor: colors.gilt }]}
-          accessibilityViewIsModal
-          onPress={() => {}}>
+          accessibilityViewIsModal>
           <T variant="heading" color="rubric" accessibilityRole="header">
             {title}
           </T>
@@ -40,8 +41,8 @@ export function ConfirmDialog({
               <Button label={confirmLabel} onPress={onConfirm} />
             </View>
           </View>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }

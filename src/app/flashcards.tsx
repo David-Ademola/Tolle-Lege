@@ -29,12 +29,21 @@ export default function FlashcardsScreen() {
     next(fresh);
   };
 
-  const bookText = { fontFamily: fonts.book, fontSize: textSize * 17, lineHeight: textSize * 17 * 1.6, color: colors.ink };
+  const bookText = {
+    fontFamily: fonts.book,
+    fontSize: textSize * 17,
+    lineHeight: textSize * 17 * 1.6,
+    color: colors.ink,
+  };
 
   return (
     <Screen>
       <View style={styles.top}>
-        <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back">
+        <Pressable
+          onPress={() => router.back()}
+          hitSlop={{ top: 10, bottom: 10, left: 18, right: 18 }}
+          accessibilityRole="button"
+          accessibilityLabel="Back">
           <T variant="title" color="rubric">
             ‹
           </T>
@@ -47,7 +56,9 @@ export default function FlashcardsScreen() {
 
       {!card ? (
         <View style={styles.done}>
-          <T variant="italic">{total ? 'All cards studied. Deo gratias.' : 'Highlight a few sentences to make cards.'}</T>
+          <T variant="italic">
+            {total ? 'All cards studied. Deo gratias.' : 'Highlight a few sentences to make cards.'}
+          </T>
           {total > 0 && <Button label="Study again" onPress={restart} />}
         </View>
       ) : (

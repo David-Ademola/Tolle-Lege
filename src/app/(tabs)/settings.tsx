@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { BackupSection } from '@/backup/backup-section';
 import { listBooks, setCurrentBook } from '@/books/books';
 import { BookPicker } from '@/components/book-picker';
 import { Card, Choices, Stepper, WeekdayToggles } from '@/components/controls';
@@ -137,17 +138,9 @@ export default function SettingsScreen() {
       <SectionHeading>Alarm sound</SectionHeading>
       <T>{s.alarmSoundName ?? 'Your phone’s alarm tone'}</T>
       <View style={styles.soundActions}>
-        <T color="rubric" variant="italic" onPress={() => void pickSound()} accessibilityRole="button">
-          Choose a sound…
-        </T>
-        {s.alarmSoundUri && (
-          <T color="rubric" variant="italic" onPress={resetAlarmSound} accessibilityRole="button">
-            Use default
-          </T>
-        )}
-        <T color="rubric" variant="italic" onPress={() => void test()} accessibilityRole="button">
-          Test
-        </T>
+        <SoundAction label="Choose a sound…" onPress={() => void pickSound()} />
+        {s.alarmSoundUri && <SoundAction label="Use default" onPress={resetAlarmSound} />}
+        <SoundAction label="Test" onPress={() => void test()} />
       </View>
       {soundNote && (
         <T variant="caption" color="rubric">
@@ -267,7 +260,20 @@ export default function SettingsScreen() {
           />
         </View>
       ))}
+
+      <BackupSection />
     </Screen>
+  );
+}
+
+/** A text action with a full-size touch target. */
+function SoundAction({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={styles.soundAction}>
+      <T color="rubric" variant="italic">
+        {label}
+      </T>
+    </Pressable>
   );
 }
 
@@ -283,7 +289,8 @@ const styles = StyleSheet.create({
   },
   dayName: { width: 100 },
   status: { marginTop: 8 },
-  soundActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 20, marginTop: 8, marginBottom: 8, minHeight: 32 },
+  soundActions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, marginTop: 2, marginBottom: 4 },
+  soundAction: { minHeight: 44, justifyContent: 'center' },
   dayBook: { flex: 1 },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
   dot: { width: 18, height: 18, borderRadius: 9 },
