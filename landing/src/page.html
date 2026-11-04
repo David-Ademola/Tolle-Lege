@@ -45,8 +45,10 @@ body {
   font-family: var(--font-text);
   font-size: 1.0625rem;
   line-height: 1.7;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  /* Side margins grow with the screen: about 26px on a phone, at most 48px. */
+  --gutter: clamp(24px, 6.8vw, 48px);
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -466,13 +468,10 @@ footer p { margin: 0 0 4px; }
 @media (max-width: 560px) {
   .phone { --pw: 250px; --ph: 518px; --k: 0.6389; border-radius: 40px; }
   .screen { border-radius: 31px; }
-  .hero-phones { width: 330px; height: 470px; }
+  .hero-phones { width: min(330px, 100%); height: 470px; }
   .hero-phones .phone { --pw: 200px; --ph: 414px; --k: 0.5; border-radius: 32px; padding: 8px; }
   .hero-phones .screen { border-radius: 25px; }
   .hero-phones .back { top: 40px; }
-}
-@media (max-width: 370px) {
-  .hero-phones { width: 290px; }
 }
 
 /* ---------- Motion ---------- */
