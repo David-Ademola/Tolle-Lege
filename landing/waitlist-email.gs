@@ -100,8 +100,13 @@ function htmlEmail(fields) {
   });
   const p = (text) =>
     text ? `<p style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.65;color:#362C1F;">${text}</p>` : '';
+  // Light only, like the page: mail apps that honour these tags won't darken it.
   return `<!doctype html>
-<html><body style="margin:0;padding:0;background:#EDE3CB;">
+<html><head>
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<style>:root { color-scheme: light only; supported-color-schemes: light only; }</style>
+</head><body style="margin:0;padding:0;background:#EDE3CB;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EDE3CB;">
 <tr><td align="center" style="padding:32px 16px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#F4ECD8;border:1px solid #9C7A2E;border-radius:6px;">
@@ -117,12 +122,8 @@ function htmlEmail(fields) {
       ${p(l.reading)}
       ${p(l.next)}
       ${p(l.iphone)}
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;">
-        <tr><td style="border-left:2px solid #9C7A2E;padding:4px 0 4px 16px;">
-          <p style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:17px;line-height:1.6;color:#362C1F;">"We speak to Him when we pray; we hear Him when we read the divine saying."</p>
-          <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:13px;color:#6E5F49;">Dei Verbum 25, quoting St. Ambrose</p>
-        </td></tr>
-      </table>
+      <!-- The quote over the artwork, as on the app's Home screen (made by landing/email-image.mjs). -->
+      <img src="${SITE}/email-quote.jpg" width="496" alt="&ldquo;We speak to Him when we pray; we hear Him when we read the divine saying.&rdquo; Dei Verbum 25, quoting St. Ambrose" style="display:block;width:100%;max-width:496px;height:auto;border:1px solid #9C7A2E;border-radius:6px;margin:8px 0 22px;">
       ${p(`Take up and read,<br>${escapeHtml(SIGN_OFF)}`)}
     </td></tr>
     <tr><td style="padding:8px 32px 28px;">

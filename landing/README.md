@@ -57,6 +57,9 @@ Google account that owns the waitlist form. It runs in Google Apps Script, attac
 4. Open **Triggers** (the clock icon) → **Add Trigger**: function `onWaitlistSignup`, event source
    **From form**, event type **On form submit**. Save.
 
+The email's quote card is an image, `src/public/email-quote.jpg`, served by the site (so push before
+updating the script). To change the quote, edit and run `node landing/email-image.mjs` (needs ImageMagick).
+
 Each sign-up now gets the email. **Executions** in the Apps Script sidebar lists every run and any error.
 Gmail limits how many emails a script can send each day (lower for a personal account than for Google
 Workspace); if sign-ups outgrow it, move the list to a mailing service.
