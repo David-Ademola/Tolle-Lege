@@ -44,6 +44,23 @@ In `no-cors` mode the page can't read the reply, so it thanks the visitor once t
 Check the service's free-tier limit against your target before choosing: the launch goal needs a few
 thousand sign-ups. At launch, export the list into whichever email tool you use to send the invitation.
 
+## Confirmation email
+
+`landing/waitlist-email.gs` sends each new sign-up a confirmation email in the page's style, from the
+Google account that owns the waitlist form. It runs in Google Apps Script, attached to the form:
+
+1. Open the waitlist form in Google Forms (the editing view), then **⋮ → Apps Script**.
+2. Replace the starter code with the contents of `waitlist-email.gs`, check the settings at the top
+   (`SITE`, `SENDER_NAME`, `REPLY_TO`, `SIGN_OFF`), and save.
+3. Choose `sendTestEmail` in the toolbar and press **Run**. Google asks you to authorise the script; it is
+   your own, so continue past the "unverified app" warning. Check your inbox for the sample.
+4. Open **Triggers** (the clock icon) → **Add Trigger**: function `onWaitlistSignup`, event source
+   **From form**, event type **On form submit**. Save.
+
+Each sign-up now gets the email. **Executions** in the Apps Script sidebar lists every run and any error.
+Gmail limits how many emails a script can send each day (lower for a personal account than for Google
+Workspace); if sign-ups outgrow it, move the list to a mailing service.
+
 ## Host on Vercel
 
 `vercel.json` at the repository root tells Vercel to run `node landing/build.mjs` and serve `landing/dist`,
