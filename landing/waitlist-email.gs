@@ -99,22 +99,22 @@ function htmlEmail(fields) {
     reading: fields.reading ? `<em>${escapeHtml(fields.reading)}</em>` : '',
   });
   const p = (text) =>
-    text ? `<p style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.65;color:#362C1F;">${text}</p>` : '';
-  // Light only, like the page: mail apps that honour these tags won't darken it.
+    text ? `<p style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.65;color:#E8DCC0;">${text}</p>` : '';
+  // Dark, in the app's night palette; mail apps that honour these tags leave it as designed.
   return `<!doctype html>
 <html><head>
-<meta name="color-scheme" content="light only">
-<meta name="supported-color-schemes" content="light only">
-<style>:root { color-scheme: light only; supported-color-schemes: light only; }</style>
-</head><body style="margin:0;padding:0;background:#EDE3CB;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EDE3CB;">
+<meta name="color-scheme" content="dark only">
+<meta name="supported-color-schemes" content="dark only">
+<style>:root { color-scheme: dark only; supported-color-schemes: dark only; }</style>
+</head><body style="margin:0;padding:0;background:#221B13;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#221B13;">
 <tr><td align="center" style="padding:32px 16px;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#F4ECD8;border:1px solid #9C7A2E;border-radius:6px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#2B2217;border:1px solid #D9BB6E;border-radius:6px;">
     <tr><td align="center" style="padding:32px 32px 8px;">
       <img src="${SITE}/email-chirho.png" width="72" height="72" alt="" style="display:block;border:0;">
-      <p style="margin:14px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.1;color:#362C1F;">Tolle Lege</p>
-      <p style="margin:6px 0 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:18px;color:#7C2E22;">Take up and read.</p>
-      <div style="width:64px;height:1px;background:#9C7A2E;margin:20px auto 4px;line-height:1px;font-size:1px;">&nbsp;</div>
+      <p style="margin:14px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.1;color:#E8DCC0;">Tolle Lege</p>
+      <p style="margin:6px 0 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:18px;color:#DD9280;">Take up and read.</p>
+      <div style="width:64px;height:1px;background:#D9BB6E;margin:20px auto 4px;line-height:1px;font-size:1px;">&nbsp;</div>
     </td></tr>
     <tr><td style="padding:20px 32px 8px;">
       ${p(l.greeting)}
@@ -123,11 +123,11 @@ function htmlEmail(fields) {
       ${p(l.next)}
       ${p(l.iphone)}
       <!-- The quote over the artwork, as on the app's Home screen (made by landing/email-image.mjs). -->
-      <img src="${SITE}/email-quote.jpg" width="496" alt="&ldquo;We speak to Him when we pray; we hear Him when we read the divine saying.&rdquo; Dei Verbum 25, quoting St. Ambrose" style="display:block;width:100%;max-width:496px;height:auto;border:1px solid #9C7A2E;border-radius:6px;margin:8px 0 22px;">
+      <img src="${SITE}/email-quote.jpg" width="496" alt="&ldquo;We speak to Him when we pray; we hear Him when we read the divine saying.&rdquo; Dei Verbum 25, quoting St. Ambrose" style="display:block;width:100%;max-width:496px;height:auto;border:1px solid #D9BB6E;border-radius:6px;margin:8px 0 22px;">
       ${p(`Take up and read,<br>${escapeHtml(SIGN_OFF)}`)}
     </td></tr>
     <tr><td style="padding:8px 32px 28px;">
-      <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:12px;line-height:1.5;color:#6E5F49;">You are receiving this because you joined the waitlist at <a href="${SITE}" style="color:#7C2E22;">${SITE.replace('https://', '')}</a>. Reply to this email to be removed.</p>
+      <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:12px;line-height:1.5;color:#B7A886;">You are receiving this because you joined the waitlist at <a href="${SITE}" style="color:#DD9280;">${SITE.replace('https://', '')}</a>. Reply to this email to be removed.</p>
     </td></tr>
   </table>
 </td></tr>
