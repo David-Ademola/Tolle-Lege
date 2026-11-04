@@ -1,0 +1,1021 @@
+<title>Tolle Lege</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Tolle Lege is a daily reading companion for Catholic formation: Scripture, the Fathers, the Councils and Aquinas, a little each day. Join the waitlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: a parchment scroll read top to bottom. Feature sections pair copy with a phone running the app, alternating sides; a red silk bookmark ribbon in the margin measures how far you have read. Light only, like a page of an old book. */
+@font-face {
+  font-family: 'BookCaslon';
+  src: url(data:font/ttf;base64,{{BOOK_FONT}}) format('truetype');
+  font-display: swap;
+}
+:root {
+  --parchment: #EDE3CB;
+  --parchment-2: #E4D6B6;
+  --ink: #362C1F;
+  --ink-soft: #6E5F49;
+  --rubric: #7C2E22;
+  --gilt: #9C7A2E;
+  --hairline: rgba(54, 44, 31, 0.16);
+  --wash: rgba(201, 160, 60, 0.45);
+  --on-rubric: #F6EEDB;
+  --scrim: rgba(28, 18, 8, 0.6);
+  --on-dark: #EDE3CB;
+  --gilt-on-dark: #D9BB6E;
+  --bezel: #1F1B17;
+  --shadow: 0 10px 30px rgba(54, 44, 31, 0.18);
+  --phone-shadow: 0 40px 70px -28px rgba(54, 44, 31, 0.55), 0 14px 24px -12px rgba(54, 44, 31, 0.35);
+  --art: url(data:image/jpeg;base64,{{HERO_IMAGE}});
+
+  --font-display: 'Libre Caslon Display', 'BookCaslon', Georgia, 'Times New Roman', serif;
+  --font-text: 'Libre Caslon Text', Georgia, 'Times New Roman', serif;
+  --font-book: 'BookCaslon', 'Libre Caslon Text', Georgia, serif;
+
+  --measure: 38rem;
+  --wide: 66rem;
+  color-scheme: light;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--parchment);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+/* Paper grain, as in the app: a faint multiplied noise. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.16 0 0 0 0 0.1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index: 50;
+}
+::selection { background: var(--wash); }
+a { color: var(--rubric); text-underline-offset: 0.18em; }
+:focus-visible { outline: 2px solid var(--gilt); outline-offset: 3px; border-radius: 3px; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* The bookmark ribbon: red silk hanging from the top margin, lengthening as you read down. */
+.ribbon {
+  position: fixed;
+  top: 0;
+  left: max(6px, calc(env(safe-area-inset-left, 0px) + 4px));
+  width: 7px;
+  height: calc(var(--progress, 0) * 100vh);
+  min-height: 28px;
+  background: linear-gradient(90deg, #5E2219, var(--rubric) 45%, #9A4535);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%);
+  z-index: 40;
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .ribbon { animation: unroll linear both; animation-timeline: scroll(root); }
+  @keyframes unroll { from { height: 28px; } to { height: 100vh; } }
+}
+
+.page { max-width: var(--wide); margin-inline: auto; padding-block: 40px 64px; }
+.narrow { max-width: var(--measure); margin-inline: auto; }
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  padding-block: 24px 56px;
+}
+.hero-copy { min-width: 0; }
+.chirho { width: 92px; height: auto; display: block; margin: 0 0 18px; overflow: visible; }
+.chirho .stroke { fill: none; stroke: var(--gilt); stroke-width: 1.1; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.chirho .fill { fill: var(--gilt); }
+.kicker { font-style: italic; color: var(--ink-soft); margin: 0; }
+h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.25rem, 9vw, 6rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  margin: 10px 0 6px;
+  text-wrap: balance;
+}
+.motto { font-family: var(--font-display); font-style: italic; font-size: clamp(1.35rem, 3.6vw, 1.85rem); color: var(--rubric); margin: 0 0 20px; }
+.lede { max-width: 30rem; margin: 0 0 28px; text-wrap: pretty; }
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 26px;
+  border-radius: 4px;
+  border: 1px solid var(--rubric);
+  background: var(--rubric);
+  color: var(--on-rubric);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+.button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 236, 180, 0.45) 50%, transparent 65%);
+  transform: translateX(-110%);
+  transition: transform 0.7s ease;
+}
+.button:hover::after { transform: translateX(110%); }
+.button:hover { transform: translateY(-1px); }
+.note { font-size: 0.875rem; color: var(--ink-soft); margin: 14px 0 0; }
+
+.hero-phones { position: relative; width: 540px; height: 660px; }
+.hero-phones .phone-wrap { position: absolute; }
+.hero-phones .back { left: 0; top: 46px; --tilt: -8deg; --tilt-out: -14deg; }
+.hero-phones .front { right: 0; top: 0; --tilt: 5deg; --tilt-out: 10deg; }
+
+/* ---------- Phones ---------- */
+.phone-wrap { --tilt: 3deg; --tilt-in: 11deg; --tilt-out: -3deg; transform: rotate(var(--tilt)); }
+.flip .phone-wrap { --tilt: -3deg; --tilt-in: -11deg; --tilt-out: 3deg; }
+.phone {
+  --pw: 300px;
+  --ph: 620px;
+  --k: 0.7778; /* the screen is laid out at 360 px wide, then scaled to fit */
+  width: var(--pw);
+  height: var(--ph);
+  padding: 10px;
+  border-radius: 46px;
+  background: var(--bezel);
+  box-shadow: var(--phone-shadow), inset 0 0 0 1.5px #3A332C;
+  position: relative;
+}
+.phone::before { content: ""; position: absolute; right: -3px; top: 132px; width: 3px; height: 64px; border-radius: 0 3px 3px 0; background: #2A241F; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: var(--parchment); }
+.screen::after { content: ""; position: absolute; top: 11px; left: 50%; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: #0E0C0A; z-index: 9; }
+.app {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 360px;
+  height: calc((var(--ph) - 20px) / var(--k));
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  text-align: left;
+}
+.status { height: 40px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 26px 0; font-size: 13px; font-weight: 700; color: var(--ink); }
+.status svg { height: 12px; width: auto; fill: currentColor; }
+.status .sys { display: flex; gap: 6px; align-items: center; }
+.app-body { flex: 1; min-height: 0; overflow: hidden; padding: 4px 22px 0; position: relative; }
+.tabs { height: 60px; flex: none; display: flex; justify-content: space-around; align-items: center; background: var(--parchment-2); border-top: 1px solid var(--hairline); padding-bottom: 6px; }
+.tabs svg { width: 24px; height: 24px; fill: var(--ink-soft); }
+.tabs svg.big { width: 27px; height: 27px; }
+.tabs .on { fill: var(--rubric); }
+
+/* Home screen */
+.a-hdr { display: flex; justify-content: space-between; align-items: center; padding-bottom: 9px; border-bottom: 1px solid var(--hairline); }
+.a-hdr em { font-size: 15px; }
+.a-hdr span { font-size: 13px; font-style: italic; color: var(--rubric); }
+.a-chi { width: 70px; height: 68px; fill: var(--gilt); display: block; margin: 16px auto 14px; }
+.a-art { position: relative; overflow: hidden; border: 1px solid var(--gilt); border-radius: 6px; padding: 26px 20px; text-align: center; min-height: 190px; display: flex; flex-direction: column; justify-content: center; margin-bottom: 14px; }
+.a-art::before { content: ""; position: absolute; inset: 0; background: var(--art) 50% 28% / cover; filter: sepia(0.85); }
+.a-art::after { content: ""; position: absolute; inset: 0; background: var(--scrim); }
+.a-art p, .a-art span { position: relative; z-index: 1; margin: 0; }
+.a-art p { font-family: var(--font-display); font-style: italic; font-size: 18px; line-height: 1.45; color: var(--on-dark); }
+.a-art span { font-size: 12px; color: var(--gilt-on-dark); margin-top: 10px; }
+.a-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.a-stats div { background: var(--parchment-2); border: 1px solid var(--hairline); border-radius: 6px; text-align: center; padding: 8px 4px; }
+.a-stats b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 23px; line-height: 1.2; color: var(--rubric); }
+.a-stats span { font-size: 11px; font-style: italic; color: var(--ink-soft); line-height: 1.3; display: block; }
+.a-btn { background: var(--rubric); color: var(--on-rubric); border-radius: 4px; text-align: center; padding: 11px; font-size: 15px; }
+.a-pick { text-align: center; font-style: italic; color: var(--rubric); margin: 12px 0 8px; }
+.a-line { text-align: center; font-size: 11.5px; font-style: italic; color: var(--ink-soft); margin: 0; }
+
+/* Today screen */
+.a-chips { display: flex; gap: 8px; margin: 6px 0 14px; }
+.a-chip { border: 1px solid var(--hairline); border-radius: 999px; padding: 5px 13px; font-size: 13px; color: var(--ink-soft); background: var(--parchment); box-shadow: 0 2px 4px rgba(54, 44, 31, 0.12); white-space: nowrap; }
+.a-chip.on { border-color: var(--rubric); color: var(--rubric); }
+.a-title { font-family: var(--font-display); font-size: 26px; line-height: 1.15; margin: 0; }
+.a-sub { font-size: 13px; font-style: italic; color: var(--ink-soft); margin: 0; }
+.a-bar { height: 3px; border-radius: 2px; background: var(--hairline); margin: 12px 0 4px; overflow: hidden; }
+.a-bar span { display: block; height: 100%; width: 42%; background: var(--rubric); transition: width 1s ease; }
+.a-head { text-align: center; font-family: var(--font-book); color: var(--rubric); font-size: 18px; margin: 18px 0 2px; }
+.a-rule { width: 40px; height: 1px; background: var(--gilt); margin: 0 auto 12px; }
+.a-art-no { font-family: var(--font-book); color: var(--gilt); font-size: 15px; margin: 0; }
+.a-text { font-family: var(--font-book); font-size: 17px; line-height: 1.8; margin: 0; }
+.a-text.cap::first-letter { float: left; font-size: 3.4em; line-height: 0.82; padding: 0.08em 0.08em 0 0; color: var(--rubric); }
+.a-fade { position: relative; max-height: 262px; overflow: hidden; }
+.a-fade::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: linear-gradient(transparent, var(--parchment)); }
+.a-done { position: relative; margin-top: 12px; }
+.a-done .a-btn, .a-done .a-btn-done { transition: opacity 0.4s ease, transform 0.4s ease; }
+.a-btn-done { position: absolute; inset: 0; border: 1px solid var(--gilt); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: var(--gilt); font-style: italic; background: var(--parchment); opacity: 0; transform: translateY(6px); }
+.a-toast { position: absolute; left: 22px; right: 22px; bottom: 74px; background: var(--ink); color: var(--parchment); border-radius: 6px; padding: 10px 14px; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; opacity: 0; transform: translateY(14px); transition: opacity 0.45s ease 0.35s, transform 0.45s ease 0.35s; box-shadow: var(--shadow); }
+.a-toast b { font-family: var(--font-display); font-weight: 400; font-size: 20px; color: var(--gilt-on-dark); }
+.done .a-btn { opacity: 0; transform: translateY(-6px); }
+.done .a-btn-done { opacity: 1; transform: none; }
+.done .a-toast { opacity: 1; transform: none; }
+.done .a-bar span { width: 49%; }
+
+/* Reader screen */
+.a-rhdr { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 0 10px; border-bottom: 1px solid var(--hairline); margin-bottom: 14px; }
+.a-rhdr .back { font-size: 26px; line-height: 1; color: var(--rubric); }
+.a-rhdr .menu { font-size: 14px; border: 1px solid var(--hairline); border-radius: 4px; padding: 4px 10px; background: var(--parchment-2); }
+.a-rhdr .find { font-size: 14px; color: var(--rubric); font-style: italic; }
+.a-hl { background: var(--wash); border-radius: 2px; padding: 0 1px; }
+.a-ref { font: inherit; color: var(--gilt); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.a-card {
+  position: absolute;
+  left: 18px;
+  width: 300px;
+  z-index: 3;
+  background: var(--parchment);
+  border: 1px solid var(--gilt);
+  border-radius: 4px;
+  padding: 12px 15px 14px;
+  box-shadow: 0 12px 26px rgba(54, 44, 31, 0.3);
+  font-family: var(--font-book);
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  transform-origin: 50% 100%;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+  cursor: pointer;
+}
+.a-card h4 { font-family: var(--font-book); font-weight: 400; font-size: 15px; color: var(--rubric); margin: 0 0 4px; }
+.a-card p { margin: 0; }
+.a-card sup { color: var(--gilt); font-size: 0.7em; }
+.card-open .a-card { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Library, Phases tab */
+.a-lib-title { font-family: var(--font-display); font-size: 26px; margin: 2px 0 8px; }
+.a-search { border: 1px solid var(--hairline); border-radius: 4px; background: var(--parchment-2); color: var(--ink-soft); font-size: 14px; padding: 8px 12px; margin-bottom: 8px; }
+.a-seg { display: flex; border-bottom: 1px solid var(--hairline); margin-bottom: 10px; }
+.a-seg span { flex: 1 1 auto; text-align: center; font-size: 13.5px; color: var(--ink-soft); padding: 8px 2px 9px; }
+.a-seg .on { color: var(--rubric); box-shadow: inset 0 -2px 0 var(--gilt); }
+.a-seg small { color: var(--ink-soft); font-size: 11px; }
+.a-phase { padding: 6px 0 12px; border-bottom: 1px solid var(--hairline); margin-bottom: 8px; }
+.a-phase h5 { font-size: 15px; color: var(--rubric); margin: 0; line-height: 1.35; }
+.a-phase .when { font-size: 12px; font-style: italic; color: var(--gilt); margin: 0 0 6px; display: block; }
+.a-item { display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 14px; }
+.a-item .box { width: 17px; height: 17px; border-radius: 3px; border: 1.5px solid var(--ink-soft); flex: none; display: grid; place-items: center; font-size: 11px; line-height: 1; color: var(--parchment); }
+.a-item.read .box { background: var(--gilt); border-color: var(--gilt); }
+.a-item.ticked .box { background: var(--rubric); border-color: var(--rubric); }
+.a-item.read .lbl, .a-item.ticked .lbl { color: var(--ink-soft); }
+.a-item .lbl { flex: 1; min-width: 0; }
+.a-item .lbl small { display: block; font-size: 11.5px; font-style: italic; color: var(--ink-soft); line-height: 1.3; }
+.a-item .open { font-style: italic; color: var(--rubric); font-size: 13.5px; }
+
+/* Lock screen */
+.lock .screen { background: #18120C; }
+.lock .screen::before { content: ""; position: absolute; inset: 0; background: var(--art) 50% 20% / cover; filter: sepia(0.7) brightness(0.55); }
+.lock .app { color: var(--on-dark); }
+.lock .status { color: var(--on-dark); }
+.a-clock { text-align: center; padding-top: 36px; }
+.a-clock .date { font-size: 15px; color: var(--on-dark); opacity: 0.9; margin: 0; }
+.a-clock .time { font-family: var(--font-display); font-size: 92px; line-height: 1.05; margin: 0; color: var(--on-dark); }
+.a-notif {
+  margin: 40px 6px 0;
+  background: #F3ECDC;
+  color: var(--ink);
+  border-radius: 24px;
+  padding: 14px 16px 12px;
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 12px;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4);
+  opacity: 0.35;
+  transform: translateY(-150px);
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15), opacity 0.4s ease;
+}
+.a-notif .ic { width: 38px; height: 38px; border-radius: 50%; background: var(--rubric); display: grid; place-items: center; }
+.a-notif .ic svg { width: 21px; height: 21px; fill: var(--on-rubric); }
+.a-notif .app-name { font-size: 12px; color: var(--ink-soft); margin: 0; }
+.a-notif .t { font-weight: 700; margin: 0; line-height: 1.35; }
+.a-notif .b { margin: 0; font-size: 14px; line-height: 1.45; }
+.a-notif .acts { display: flex; gap: 20px; margin-top: 8px; font-size: 14px; color: var(--rubric); }
+.ring .a-notif { opacity: 1; transform: none; }
+.ring .a-notif .ic { animation: ring 1s ease 0.6s 3; }
+@keyframes ring { 0%, 100% { box-shadow: 0 0 0 0 rgba(124, 46, 34, 0.5); } 70% { box-shadow: 0 0 0 12px rgba(124, 46, 34, 0); } }
+.a-alarm-chip { margin: 22px auto 0; width: max-content; font-size: 13px; color: var(--on-dark); border: 1px solid rgba(237, 227, 203, 0.4); border-radius: 999px; padding: 5px 14px; opacity: 0.9; }
+
+/* ---------- Sections ---------- */
+.rule { display: flex; align-items: center; gap: 12px; margin: 48px auto; max-width: 18rem; color: var(--gilt); }
+.rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: 0.8; }
+.rule span { width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); }
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 4.6vw, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+.eyebrow { font-style: italic; color: var(--rubric); margin: 0 0 4px; }
+section p { text-wrap: pretty; }
+
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(32px, 7vw, 104px);
+  padding-block: 56px;
+}
+.feature .copy { min-width: 0; max-width: 30rem; }
+.feature.flip .copy { order: 2; }
+.feature .stage { display: flex; justify-content: center; padding-block: 24px; }
+
+.book { font-family: var(--font-book); font-size: 1.15rem; line-height: 1.8; }
+.dropcap::first-letter { font-family: var(--font-book); float: left; font-size: 3.6em; line-height: 0.82; padding: 0.08em 0.1em 0 0; color: var(--rubric); }
+blockquote { margin: 22px 0; padding: 0 0 0 20px; border-left: 2px solid var(--gilt); }
+blockquote p { margin: 0 0 6px; }
+cite { font-style: normal; font-size: 0.9rem; color: var(--ink-soft); }
+
+/* A Scripture reference in the page: gilt, tappable, opening the Douay-Rheims card. */
+.ref { font: inherit; color: var(--gilt); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 0.22em; }
+.dismiss { position: fixed; inset: 0; z-index: 60; background: transparent; border: 0; cursor: default; }
+.card {
+  position: absolute;
+  z-index: 61;
+  width: min(26rem, calc(100vw - 32px));
+  background: var(--parchment);
+  border: 1px solid var(--gilt);
+  border-radius: 4px;
+  padding: 14px 18px 16px;
+  box-shadow: var(--shadow);
+  font-family: var(--font-book);
+  line-height: 1.65;
+  transform-origin: var(--origin, 50% 100%);
+}
+.card h3 { font-family: var(--font-book); font-weight: 400; font-size: 1rem; color: var(--rubric); margin: 0 0 6px; }
+.card p { margin: 0; }
+.card sup { color: var(--gilt); font-size: 0.7em; }
+@media (prefers-reduced-motion: no-preference) { .card { animation: pop 0.22s ease-out; } }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+.panel { background: var(--parchment-2); border: 1px solid var(--hairline); border-radius: 6px; padding: 18px 20px; margin: 22px 0; }
+
+/* Highlight demo */
+.hl {
+  background-image: linear-gradient(var(--wash), var(--wash));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hl { transition: background-size 1.3s cubic-bezier(0.5, 0, 0.2, 1); }
+  .js .hl:not(.swept) { background-size: 0% 100%; }
+}
+.dots { display: flex; justify-content: space-between; gap: 6px; margin-top: 16px; }
+.dot { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; padding: 4px 0; cursor: pointer; color: var(--ink-soft); font: inherit; font-size: 0.72rem; line-height: 1.2; }
+.dot i { width: 26px; height: 26px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--parchment-2), 0 0 0 4px transparent; transition: box-shadow 0.2s; }
+.dot[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--parchment-2), 0 0 0 4px var(--rubric); }
+.dot[aria-pressed="true"] { color: var(--ink); }
+
+/* Phases timeline */
+.phases { list-style: none; margin: 24px 0 0; padding: 0 0 0 28px; position: relative; }
+.phases::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 1px; background: var(--gilt); transform-origin: top; }
+.phases li { position: relative; padding-bottom: 14px; }
+.phases li::before { content: ""; position: absolute; left: -27px; top: 0.55em; width: 11px; height: 11px; border-radius: 50%; background: var(--parchment); border: 1px solid var(--gilt); }
+.phases li:first-child::before { background: var(--gilt); }
+.phases .when { font-size: 0.85rem; color: var(--gilt); display: block; }
+.phases .what { font-weight: 700; display: block; line-height: 1.4; }
+
+/* Word of the day */
+.hero-card { position: relative; overflow: hidden; border: 1px solid var(--gilt); border-radius: 6px; min-height: 300px; display: flex; flex-direction: column; justify-content: center; padding: 40px 28px; margin: 26px 0; text-align: center; background: #221B13; }
+.hero-card::before { content: ""; position: absolute; inset: 0; background: var(--art) 50% 30% / cover; filter: sepia(0.85); transition: transform 6s ease; }
+.hero-card::after { content: ""; position: absolute; inset: 0; background: var(--scrim); }
+.hero-card blockquote { position: relative; z-index: 2; border: 0; padding: 0; margin: 0; }
+.hero-card p { font-family: var(--font-display); font-style: italic; font-size: clamp(1.25rem, 4.6vw, 1.6rem); line-height: 1.45; color: var(--on-dark); margin: 0 0 12px; text-wrap: balance; }
+.hero-card cite { color: var(--gilt-on-dark); }
+@media (prefers-reduced-motion: no-preference) { .hero-card:hover::before { transform: scale(1.04); } }
+
+.modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; padding: 0; list-style: none; }
+.modes li { border: 1px solid var(--gilt); border-radius: 999px; padding: 4px 14px; font-size: 0.9rem; }
+.later { font-size: 0.875rem; color: var(--ink-soft); font-style: italic; }
+
+.promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 18px; margin: 22px 0 0; padding: 0; list-style: none; }
+.promises li { border-top: 1px solid var(--gilt); padding-top: 10px; min-width: 0; }
+.promises strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; line-height: 1.25; }
+.promises span { font-size: 0.95rem; color: var(--ink-soft); }
+
+/* Waitlist */
+.waitlist { background: var(--parchment-2); border: 1px solid var(--gilt); border-radius: 6px; padding: 28px clamp(18px, 5vw, 32px); margin-top: 8px; }
+.waitlist h2 { text-align: center; }
+.waitlist .sub { text-align: center; margin: 0 auto 22px; max-width: 28rem; }
+form { display: grid; gap: 18px; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field label, .field legend { font-size: 0.9rem; color: var(--ink-soft); padding: 0; }
+.field input[type="text"], .field input[type="email"] { font: inherit; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--hairline); padding: 8px 2px; border-radius: 0; min-width: 0; width: 100%; }
+.field input:focus { outline: none; border-bottom-color: var(--rubric); }
+.field input:focus-visible { outline: none; box-shadow: 0 1px 0 var(--rubric); }
+fieldset.field { border: 0; margin: 0; padding: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.choices label { cursor: pointer; }
+.choices input { position: absolute; opacity: 0; pointer-events: none; }
+.choices span { display: inline-block; border: 1px solid var(--hairline); border-radius: 4px; padding: 6px 14px; color: var(--ink); background: var(--parchment); }
+.choices input:checked + span { border-color: var(--rubric); color: var(--rubric); }
+.choices input:focus-visible + span { outline: 2px solid var(--gilt); outline-offset: 2px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 18px; }
+.submit-row { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.submit-row .button { width: 100%; max-width: 22rem; }
+.status-line { min-height: 1.5em; margin: 0; font-size: 0.95rem; }
+.status-line.error { color: var(--rubric); }
+.privacy { font-size: 0.85rem; color: var(--ink-soft); margin: 0; }
+.thanks { text-align: center; padding: 8px 0; }
+.thanks svg { width: 56px; height: 55px; fill: var(--gilt); display: block; margin: 0 auto 10px; }
+.thanks p { margin: 0; }
+.preview-note { font-size: 0.8rem; color: var(--ink-soft); font-style: italic; margin-top: 8px; }
+
+footer { text-align: center; margin-top: 64px; color: var(--ink-soft); font-size: 0.875rem; }
+footer svg { width: 34px; height: 33px; fill: var(--gilt); display: block; margin: 0 auto 10px; }
+footer .veritas { font-family: var(--font-display); font-style: italic; font-size: 1.15rem; color: var(--rubric); margin: 0 0 6px; }
+footer p { margin: 0 0 4px; }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 860px) {
+  .hero, .feature { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy { text-align: center; }
+  .hero-copy .chirho { margin-inline: auto; }
+  .hero-copy .lede { margin-inline: auto; }
+  .feature .copy { max-width: var(--measure); margin-inline: auto; }
+  .feature.flip .copy { order: 0; }
+  .hero-phones { margin-inline: auto; }
+}
+@media (max-width: 560px) {
+  .phone { --pw: 250px; --ph: 518px; --k: 0.6389; border-radius: 40px; }
+  .screen { border-radius: 31px; }
+  .hero-phones { width: 330px; height: 470px; }
+  .hero-phones .phone { --pw: 200px; --ph: 414px; --k: 0.5; border-radius: 32px; padding: 8px; }
+  .hero-phones .screen { border-radius: 25px; }
+  .hero-phones .back { top: 40px; }
+}
+@media (max-width: 370px) {
+  .hero-phones { width: 290px; }
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Load: the Chi-Rho is drawn in gilt, the title settles, the phones rise. */
+  .chirho .stroke { stroke-dashoffset: 1; animation: draw 1.9s cubic-bezier(0.6, 0.05, 0.3, 1) 0.1s forwards; }
+  .chirho .fill { opacity: 0.18; animation: gild 1s ease 1.2s forwards; }
+  .hero-copy > * { animation: rise 0.8s ease both; }
+  .hero-copy > :nth-child(2) { animation-delay: 0.45s; }
+  .hero-copy > :nth-child(3) { animation-delay: 0.6s; }
+  .hero-copy > :nth-child(4) { animation-delay: 0.8s; }
+  .hero-copy > :nth-child(5) { animation-delay: 0.95s; }
+  .hero-copy > :nth-child(6) { animation-delay: 1.1s; }
+  .hero-phones .phone { animation: phone-rise 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .hero-phones .back .phone { animation-delay: 0.7s; }
+  .hero-phones .front .phone { animation-delay: 0.9s; }
+
+  /* Without scroll-driven animation: phones come in and leave as their section is reached and passed. */
+  .js:not(.sdt) .feature .phone-wrap { transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s ease; }
+  .js:not(.sdt) .feature .phone-wrap:not(.shown) { transform: translateY(70px) rotate(var(--tilt-in)) scale(0.95); opacity: 0.45; }
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes gild { from { opacity: 0.18; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0.3; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes phone-rise { from { opacity: 0.3; transform: translateY(60px); } to { opacity: 1; transform: none; } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Phones tilt in as their section arrives, rest, then drift away as it leaves. */
+    .feature .phone-wrap { animation: phone-pass linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    .hero-phones .phone-wrap { animation: phone-leave linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    .settle { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    .rule { animation: rule-open linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+    .phases::before { animation: grow linear both; animation-timeline: view(); animation-range: entry 20% cover 70%; }
+  }
+  @keyframes phone-pass {
+    0% { transform: translateY(110px) rotate(var(--tilt-in)) scale(0.94); opacity: 0.45; }
+    32%, 68% { transform: rotate(var(--tilt)); opacity: 1; }
+    100% { transform: translateY(-90px) rotate(var(--tilt-out)) scale(0.96); opacity: 0.55; }
+  }
+  @keyframes phone-leave { to { transform: translateY(-80px) rotate(var(--tilt-out)); opacity: 0.6; } }
+  @keyframes settle { from { opacity: 0.55; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @keyframes rule-open { from { max-width: 3rem; opacity: 0.4; } to { max-width: 18rem; opacity: 1; } }
+  @keyframes grow { from { transform: scaleY(0.05); } to { transform: scaleY(1); } }
+}
+</style>
+
+<!-- The app's icons, drawn once and reused. -->
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-chirho" viewBox="0 0 236 230"><path fill-rule="evenodd" d="{{CHI_RHO}}"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="{{HOME}}"/></symbol>
+  <symbol id="i-today" viewBox="0 0 50 50"><path fill-rule="evenodd" d="{{TODAY}}"/></symbol>
+  <symbol id="i-library" viewBox="0 0 512 512"><path fill-rule="evenodd" d="{{LIBRARY}}"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="{{SETTINGS}}"/></symbol>
+  <symbol id="i-sys" viewBox="0 0 44 12"><path d="M0 4.6a12 12 0 0 1 16 0l-1.5 1.6a9.8 9.8 0 0 0-13 0zM3 7.8a7.6 7.6 0 0 1 10 0L8 12z"/><path d="M22 1.5h17a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H22a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zm0 1.2a.8.8 0 0 0-.8.8v5c0 .4.4.8.8.8h17c.4 0 .8-.4.8-.8v-5a.8.8 0 0 0-.8-.8zm1 1h13v4.6H23zM42 4.5h1.2v3H42z"/></symbol>
+</svg>
+
+<div class="ribbon" aria-hidden="true"></div>
+
+<main class="page">
+  <header class="hero">
+    <div class="hero-copy">
+      <svg class="chirho" viewBox="0 0 236 230" role="img" aria-label="Chi-Rho with Alpha and Omega">
+        <path class="stroke" pathLength="1" d="{{CHI_RHO}}"/>
+        <path class="fill" fill-rule="evenodd" d="{{CHI_RHO}}"/>
+      </svg>
+      <p class="kicker">A reading companion for Catholic formation</p>
+      <h1>Tolle Lege</h1>
+      <p class="motto">Take up and read.</p>
+      <p class="lede">Scripture, the Fathers, the Councils and Aquinas, a little each day. Tolle Lege sets your daily portion, keeps your place and your streak, and opens every Scripture reference in the Douay-Rheims with a tap.</p>
+      <div>
+        <a class="button" href="#waitlist">Join the waitlist</a>
+        <p class="note">Coming to Android. Free to read, and never any ads.</p>
+      </div>
+    </div>
+
+    <div class="hero-phones" aria-label="Tolle Lege on two phones: Today's reading and the Home screen" role="img">
+      <div class="phone-wrap back">
+        <div class="phone"><div class="screen"><div class="app">
+          <div class="status"><span>9:41</span><svg class="sys"><use href="#i-sys"/></svg></div>
+          <div class="app-body">
+            <div class="a-chips"><span class="a-chip on">Dei Verbum</span><span class="a-chip">Confessions</span><span class="a-chip">Summa</span></div>
+            <p class="a-title">Dei Verbum</p>
+            <p class="a-sub">Second Vatican Council</p>
+            <div class="a-bar"><span></span></div>
+            <p class="a-sub">42% through</p>
+            <p class="a-head">Chapter I: Revelation Itself</p>
+            <div class="a-rule"></div>
+            <p class="a-art-no">§ 4</p>
+            <div class="a-fade"><p class="a-text cap">Then, after speaking in many and varied ways through the prophets, "now at last in these days God has spoken to us in His Son." For He sent His Son, the eternal Word, who enlightens all men, so that He might dwell among men and tell them of the innermost being of God.</p></div>
+            <div class="a-done"><div class="a-btn">Mark today's reading complete (~15 min)</div></div>
+          </div>
+          <nav class="tabs"><svg><use href="#i-home"/></svg><svg class="big on"><use href="#i-today"/></svg><svg class="big"><use href="#i-library"/></svg><svg><use href="#i-settings"/></svg></nav>
+        </div></div></div>
+      </div>
+      <div class="phone-wrap front">
+        <div class="phone"><div class="screen"><div class="app">
+          <div class="status"><span>9:41</span><svg class="sys"><use href="#i-sys"/></svg></div>
+          <div class="app-body">
+            <div class="a-hdr"><em>Dei Verbum</em><span>12 days</span></div>
+            <svg class="a-chi"><use href="#i-chirho"/></svg>
+            <div class="a-art"><p>Late have I loved Thee, O Beauty ever ancient, ever new, late have I loved Thee!</p><span>St. Augustine, Confessions X.27</span></div>
+            <div class="a-stats"><div><b>12</b><span>day streak</span></div><div><b>42%</b><span>of Dei Verbum</span></div><div><b>15</b><span>minutes a day</span></div></div>
+            <div class="a-btn">Continue today's reading</div>
+            <p class="a-pick">Pick Up Where You Left Off</p>
+            <p class="a-line">36,000 words read · 3,000 words a day</p>
+          </div>
+          <nav class="tabs"><svg class="on"><use href="#i-home"/></svg><svg class="big"><use href="#i-today"/></svg><svg class="big"><use href="#i-library"/></svg><svg><use href="#i-settings"/></svg></nav>
+        </div></div></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="rule" aria-hidden="true"><span></span></div>
+
+  <section class="narrow settle" aria-labelledby="garden-title">
+    <p class="eyebrow">Where the name comes from</p>
+    <h2 id="garden-title">A voice in a garden in Milan</h2>
+    <p class="book dropcap">In the summer of 386, Augustine sat weeping under a fig tree, unable to give his life to God. Then he heard a child's voice from a neighbouring house.</p>
+    <blockquote class="book">
+      <p>I heard from a neighbouring house a voice, as of boy or girl, I know not, chanting, and oft repeating, "Take up and read; Take up and read."</p>
+      <cite>St. Augustine, Confessions VIII.12, tr. E. B. Pusey</cite>
+    </blockquote>
+    <p class="book">He took up the book of the Apostle and read the first passage his eyes fell on, <button class="ref" type="button" data-ref="rom">Rom. 13:13-14</button>. Tolle Lege does the same thing, every day: it puts the next passage in your hands.</p>
+  </section>
+
+  <section class="feature" aria-labelledby="today-title">
+    <div class="copy settle">
+      <p class="eyebrow">The daily portion</p>
+      <h2 id="today-title">Ten minutes or an hour, every day</h2>
+      <p>Choose how long you read each day. Tolle Lege cuts each book into portions of that size and starts each day where you stopped.</p>
+      <p>Mark the day's reading done and your streak grows. Sundays and other rest days never break it, and every seven days of reading earns a freeze for the day life gets in the way.</p>
+    </div>
+    <div class="stage">
+      <div class="phone-wrap" id="today-phone">
+        <div class="phone" role="img" aria-label="The Today screen: Dei Verbum, chapter one, with today's reading marked complete"><div class="screen"><div class="app">
+          <div class="status"><span>9:41</span><svg class="sys"><use href="#i-sys"/></svg></div>
+          <div class="app-body">
+            <div class="a-chips"><span class="a-chip on">Dei Verbum</span><span class="a-chip">Confessions</span><span class="a-chip">Summa</span></div>
+            <p class="a-title">Dei Verbum</p>
+            <p class="a-sub">Second Vatican Council</p>
+            <div class="a-bar"><span></span></div>
+            <p class="a-sub">42% through</p>
+            <p class="a-head">Chapter I: Revelation Itself</p>
+            <div class="a-rule"></div>
+            <p class="a-art-no">§ 4</p>
+            <div class="a-fade"><p class="a-text cap">Then, after speaking in many and varied ways through the prophets, "now at last in these days God has spoken to us in His Son." For He sent His Son, the eternal Word, who enlightens all men, so that He might dwell among men and tell them of the innermost being of God.</p></div>
+            <div class="a-done"><div class="a-btn">Mark today's reading complete (~15 min)</div><div class="a-btn-done">Today's reading is done</div></div>
+          </div>
+          <div class="a-toast"><span>Streak kept</span><b>13 days</b></div>
+          <nav class="tabs"><svg><use href="#i-home"/></svg><svg class="big on"><use href="#i-today"/></svg><svg class="big"><use href="#i-library"/></svg><svg><use href="#i-settings"/></svg></nav>
+        </div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature flip" aria-labelledby="scripture-title">
+    <div class="copy settle">
+      <p class="eyebrow">Scripture at a touch</p>
+      <h2 id="scripture-title">Every reference, opened in place</h2>
+      <p>References in any book, including the ones you import, show in gilt. Tap one and the Douay-Rheims text opens over the page; a tap anywhere puts it away. Try the one on the phone.</p>
+      <p>Psalms are numbered differently in the Douay-Rheims, so Tolle Lege shows both readings and lets you see which one the author meant.</p>
+    </div>
+    <div class="stage">
+      <div class="phone-wrap" id="reader-phone">
+        <div class="phone"><div class="screen"><div class="app">
+          <div class="status"><span>9:41</span><svg class="sys"><use href="#i-sys"/></svg></div>
+          <div class="app-body" id="reader-body">
+            <div class="a-rhdr"><span class="back" aria-hidden="true">‹</span><span class="menu">Chapter I ▾</span><span class="find">Find</span></div>
+            <p class="a-text"><span class="a-hl">To see Jesus is to see His Father</span> <button class="a-ref" type="button" id="reader-ref" aria-expanded="false" aria-controls="reader-card">(John 14:9)</button>. For this reason Jesus perfected revelation by fulfilling it through his whole work of making Himself present and manifesting Himself: through His words and deeds, His signs and wonders, but especially through His death and glorious resurrection from the dead and final sending of the Spirit of truth.</p>
+            <p class="a-art-no" style="margin-top: 14px;">§ 5</p>
+            <p class="a-text cap">"The obedience of faith" <span class="a-ref" aria-hidden="true">(Rom. 16:26</span>; see 1:5; <span class="a-ref" aria-hidden="true">2 Cor 10:5-6)</span> "is to be given to God who reveals, an obedience by which man commits his whole self freely to God, offering the full submission of intellect and will to God who reveals," and freely assenting to the truth revealed by Him.</p>
+            <div class="a-card" id="reader-card" role="note">
+              <h4>John 14:9 (Douay-Rheims)</h4>
+              <p><sup>9 </sup>Jesus saith to him: Have I been so long a time with you and have you not known me? Philip, he that seeth me seeth the Father also. How sayest thou: Shew us the Father?</p>
+            </div>
+          </div>
+        </div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="narrow settle" aria-labelledby="highlight-title">
+    <p class="eyebrow">A commonplace book</p>
+    <h2 id="highlight-title">Highlight like a scribe</h2>
+    <p>Tap a sentence to select it, add more across paragraphs, and wash them in one of seven colours you name yourself. Highlights turn into flashcards, and your favourites can take their turn on the home screen. Try a colour:</p>
+    <div class="panel">
+      <p class="book">The sacred synod also earnestly and especially urges all the Christian faithful to learn by frequent reading of the divine Scriptures the "excellent knowledge of Jesus Christ." <span class="hl" id="hl">"For ignorance of the Scriptures is ignorance of Christ."</span></p>
+      <div class="dots" role="group" aria-label="Highlight colour">
+        <button class="dot" type="button" style="--c: #7C2E22" data-wash="rgba(124,46,34,0.30)" aria-pressed="false"><i></i>Oxblood</button>
+        <button class="dot" type="button" style="--c: #C9A03C" data-wash="rgba(201,160,60,0.45)" aria-pressed="true"><i></i>Gilt</button>
+        <button class="dot" type="button" style="--c: #506E46" data-wash="rgba(80,110,70,0.34)" aria-pressed="false"><i></i>Forest</button>
+        <button class="dot" type="button" style="--c: #3C5A82" data-wash="rgba(60,90,130,0.32)" aria-pressed="false"><i></i>Ink blue</button>
+        <button class="dot" type="button" style="--c: #6E3C64" data-wash="rgba(110,60,100,0.32)" aria-pressed="false"><i></i>Plum</button>
+        <button class="dot" type="button" style="--c: #C47828" data-wash="rgba(196,120,40,0.40)" aria-pressed="false"><i></i>Ochre</button>
+        <button class="dot" type="button" style="--c: #5A646E" data-wash="rgba(90,100,110,0.32)" aria-pressed="false"><i></i>Slate</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature" aria-labelledby="phases-title">
+    <div class="copy settle">
+      <p class="eyebrow">The curriculum</p>
+      <h2 id="phases-title">Six phases, from Dei Verbum to Vatican II</h2>
+      <p>A Dominican-inspired plan of study, about six years at an hour a day. Each phase lists its primary texts, and a book you finish ticks itself off.</p>
+      <ol class="phases">
+        <li><span class="when">Phase 0 · Months 1–3</span><span class="what">Orientation</span></li>
+        <li><span class="when">Phase 1 · Year 1</span><span class="what">Scripture, philosophy and the Apostolic Fathers</span></li>
+        <li><span class="when">Phase 2 · Year 2</span><span class="what">Trinity, Christology and the first Councils</span></li>
+        <li><span class="when">Phase 3 · Year 3</span><span class="what">Aquinas and the medieval Church</span></li>
+        <li><span class="when">Phase 4 · Year 4</span><span class="what">Moral theology and the mystics</span></li>
+        <li><span class="when">Phase 5 · Year 5</span><span class="what">Sacraments, the Church and Vatican II</span></li>
+      </ol>
+    </div>
+    <div class="stage">
+      <div class="phone-wrap">
+        <div class="phone" role="img" aria-label="The Library's Phases tab, with the first texts ticked off"><div class="screen"><div class="app">
+          <div class="status"><span>9:41</span><svg class="sys"><use href="#i-sys"/></svg></div>
+          <div class="app-body">
+            <p class="a-lib-title">Library</p>
+            <div class="a-search">Filter texts…</div>
+            <div class="a-seg"><span>Books</span><span>Highlights <small>12</small></span><span>Bookmarks <small>3</small></span><span class="on">Phases</span></div>
+            <div class="a-phase">
+              <h5>Phase 0 · Orientation</h5>
+              <span class="when">Months 1–3 · 1 of 1 done</span>
+              <div class="a-item read"><span class="box">✓</span><span class="lbl">Dei Verbum<small>complete · read</small></span><span class="open">Open</span></div>
+            </div>
+            <div class="a-phase">
+              <h5>Phase 1 · Scripture, philosophical grounding, Apostolic and Ante-Nicene Fathers</h5>
+              <span class="when">Year 1 · 2 of 4 done</span>
+              <div class="a-item"><span class="box"></span><span class="lbl">The Bible<small>about 40%</small></span><span class="open">Open</span></div>
+              <div class="a-item read"><span class="box">✓</span><span class="lbl">Cyril of Alexandria, Glaphyra<small>complete · read</small></span><span class="open">Open</span></div>
+              <div class="a-item ticked"><span class="box">✓</span><span class="lbl">The Apostolic Fathers<small>complete, Holmes translation</small></span></div>
+              <div class="a-item"><span class="box"></span><span class="lbl">Justin Martyr and Irenaeus<small>excerpts</small></span></div>
+            </div>
+          </div>
+          <nav class="tabs"><svg><use href="#i-home"/></svg><svg class="big"><use href="#i-today"/></svg><svg class="big on"><use href="#i-library"/></svg><svg><use href="#i-settings"/></svg></nav>
+        </div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature flip" aria-labelledby="alarm-title">
+    <div class="copy settle">
+      <p class="eyebrow">Faithfulness</p>
+      <h2 id="alarm-title">An alarm for your reading</h2>
+      <p>Pick a time and a sound, even one of your own. It rings like an alarm, even on silent, and stays quiet on rest days and once today's reading is done.</p>
+    </div>
+    <div class="stage">
+      <div class="phone-wrap lock" id="lock-phone">
+        <div class="phone" role="img" aria-label="A phone's lock screen at 19:00 with the Tolle Lege alarm: Time for today's reading"><div class="screen"><div class="app">
+          <div class="status"><span>19:00</span><svg class="sys"><use href="#i-sys"/></svg></div>
+          <div class="app-body">
+            <div class="a-clock"><p class="date">Monday 2 November</p><p class="time">19:00</p></div>
+            <div class="a-notif">
+              <div class="ic"><svg><use href="#i-today"/></svg></div>
+              <div>
+                <p class="app-name">Tolle Lege · now</p>
+                <p class="t">Time for today's reading</p>
+                <p class="b">About 15 minutes of Dei Verbum.</p>
+                <div class="acts"><span>Stop</span></div>
+              </div>
+            </div>
+            <div class="a-alarm-chip">Alarm · 19:00</div>
+          </div>
+        </div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule" aria-hidden="true"><span></span></div>
+
+  <section class="narrow settle" aria-labelledby="home-title">
+    <p class="eyebrow">Each morning</p>
+    <h2 id="home-title">A word for the day</h2>
+    <p>Home opens with a quote from the saints and Scripture over sacred art, and draws on your own highlights too.</p>
+    <figure class="hero-card" aria-label="Example of the quote of the day">
+      <blockquote>
+        <p>We speak to Him when we pray; we hear Him when we read the divine saying.</p>
+        <cite>Dei Verbum 25, quoting St. Ambrose</cite>
+      </blockquote>
+    </figure>
+  </section>
+
+  <section class="narrow settle" aria-labelledby="companion-title">
+    <p class="eyebrow">Later, in Premium</p>
+    <h2 id="companion-title">A study companion that cites its sources</h2>
+    <p>Select a hard passage and ask for help reading it. The companion explains it in context and quotes Scripture, the Fathers and Aquinas, each with a citation you can open, and it can quiz you on what you read.</p>
+    <ul class="modes" aria-label="Ways the companion can explain a passage">
+      <li>Simplify</li><li>Philosophical analysis</li><li>Historical context</li><li>Scriptural connections</li><li>Patristic connections</li><li>Thomistic analysis</li><li>Catholic interpretation</li>
+    </ul>
+    <p class="later">Arriving after launch. Reading, highlights and the curriculum stay free.</p>
+  </section>
+
+  <section class="narrow settle" aria-label="Promises">
+    <ul class="promises">
+      <li><strong>No ads, ever</strong><span>Not on any plan, not even a banner.</span></li>
+      <li><strong>No account</strong><span>Your notes and progress stay on your phone.</span></li>
+      <li><strong>Reads offline</strong><span>On the train, in the chapel, anywhere.</span></li>
+    </ul>
+  </section>
+
+  <div class="rule" aria-hidden="true"><span></span></div>
+
+  <section class="narrow waitlist settle" id="waitlist" aria-labelledby="waitlist-title">
+    <h2 id="waitlist-title">Join the waitlist</h2>
+    <p class="sub">Be among the first to take up and read. We'll write when Tolle Lege launches, and invite early readers to the beta.</p>
+    <form id="waitlist-form" novalidate>
+      <div class="two">
+        <div class="field">
+          <label for="wl-name">First name (optional)</label>
+          <input id="wl-name" name="name" type="text" autocomplete="given-name" maxlength="60">
+        </div>
+        <div class="field">
+          <label for="wl-email">Email</label>
+          <input id="wl-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@example.com">
+        </div>
+      </div>
+      <fieldset class="field">
+        <legend>Your phone</legend>
+        <div class="choices">
+          <label><input id="wl-android" type="radio" name="device" value="Android" checked><span>Android</span></label>
+          <label><input id="wl-iphone" type="radio" name="device" value="iPhone"><span>iPhone</span></label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="wl-reading">What are you reading at the moment? (optional)</label>
+        <input id="wl-reading" name="reading" type="text" maxlength="120" placeholder="The Confessions, a Gospel, nothing yet…">
+      </div>
+      <div class="submit-row">
+        <button class="button" type="submit" id="wl-submit">Join the waitlist</button>
+        <p class="status-line" id="wl-status" role="status" aria-live="polite"></p>
+        <p class="privacy">One email at launch and the occasional update. Your address is never shared or sold.</p>
+      </div>
+    </form>
+    <div class="thanks" id="wl-thanks" hidden>
+      <svg aria-hidden="true"><use href="#i-chirho"/></svg>
+      <p class="book" id="wl-thanks-text">You're on the list. We'll write when it's time to take up and read.</p>
+      <p class="preview-note" id="wl-preview" hidden>This is a preview: sign-ups are saved once the page is live on its own site.</p>
+    </div>
+  </section>
+
+  <footer>
+    <svg aria-hidden="true"><use href="#i-chirho"/></svg>
+    <p class="veritas">Veritas</p>
+    <p>Inspired by the Dominican tradition of study. Not affiliated with the Order of Preachers.</p>
+    <p>Scripture quotations from the Douay-Rheims Bible, Challoner revision.</p>
+  </footer>
+</main>
+
+<div id="card-layer" hidden>
+  <button class="dismiss" type="button" id="card-dismiss" aria-label="Close the Scripture card"></button>
+  <div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="card-title" tabindex="-1">
+    <h3 id="card-title"></h3>
+    <p id="card-text"></p>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Where sign-ups go once the page is hosted. Empty in previews; see landing/README.md.
+  const WAITLIST = {{WAITLIST_CONFIG}};
+
+  const root = document.documentElement;
+  root.classList.add('js');
+  if (CSS.supports('animation-timeline: view()')) root.classList.add('sdt');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Bookmark ribbon, where scroll-driven animation isn't supported.
+  const ribbon = document.querySelector('.ribbon');
+  if (!CSS.supports('animation-timeline: scroll()')) {
+    const update = () => {
+      const max = root.scrollHeight - innerHeight;
+      ribbon.style.setProperty('--progress', max > 0 ? Math.min(1, scrollY / max) : 0);
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+
+  // Run `on` when an element comes well into view and `off` when it leaves, every time.
+  const watch = (el, threshold, on, off) => {
+    if (!el) return;
+    if (reduced || !('IntersectionObserver' in window)) return on();
+    new IntersectionObserver((entries) => {
+      for (const e of entries) (e.isIntersecting ? on : off)();
+    }, { threshold }).observe(el);
+  };
+
+  // Phones without scroll-driven animation: slide in and out with their section.
+  if (!root.classList.contains('sdt')) {
+    document.querySelectorAll('.feature .phone-wrap').forEach((w) =>
+      watch(w, 0.2, () => w.classList.add('shown'), () => w.classList.remove('shown')),
+    );
+  }
+
+  // Today phone: the reading is marked done once it settles; reset when it leaves.
+  const today = document.getElementById('today-phone');
+  let todayTimer = 0;
+  watch(today, 0.65,
+    () => { clearTimeout(todayTimer); todayTimer = setTimeout(() => today.classList.add('done'), reduced ? 0 : 700); },
+    () => { clearTimeout(todayTimer); today.classList.remove('done'); });
+
+  // Reader phone: the Scripture card opens once the phone settles; the reference toggles it, a tap on the card closes it.
+  const reader = document.getElementById('reader-phone');
+  const readerBody = document.getElementById('reader-body');
+  const readerRef = document.getElementById('reader-ref');
+  const readerCard = document.getElementById('reader-card');
+  const placeReaderCard = () => {
+    // Above the reference, or below it when there is no room (layout units, before the screen's scale).
+    const above = readerRef.offsetTop - readerCard.offsetHeight - 10;
+    readerCard.style.top = (above > 6 ? above : readerRef.offsetTop + readerRef.offsetHeight + 10) + 'px';
+    readerCard.style.transformOrigin = above > 6 ? '50% 100%' : '50% 0%';
+  };
+  const setReaderCard = (open) => {
+    placeReaderCard();
+    readerBody.classList.toggle('card-open', open);
+    readerRef.setAttribute('aria-expanded', String(open));
+  };
+  let readerTimer = 0;
+  watch(reader, 0.6,
+    () => { clearTimeout(readerTimer); readerTimer = setTimeout(() => setReaderCard(true), reduced ? 0 : 650); },
+    () => { clearTimeout(readerTimer); setReaderCard(false); });
+  readerRef.addEventListener('click', () => setReaderCard(!readerBody.classList.contains('card-open')));
+  readerCard.addEventListener('click', () => setReaderCard(false));
+
+  // Lock screen: the alarm drops in when the phone is in view.
+  const lock = document.getElementById('lock-phone');
+  watch(lock, 0.55, () => lock.classList.add('ring'), () => lock.classList.remove('ring'));
+
+  // Scripture card for the reference in the page, with the Douay-Rheims text the app quotes.
+  const VERSES = {
+    rom: {
+      title: 'Romans 13:13-14 (Douay-Rheims)',
+      verses: [
+        [13, 'Let us walk honestly, as in the day: not in rioting and drunkenness, not in chambering and impurities, not in contention and envy.'],
+        [14, 'But put ye on the Lord Jesus Christ: and make not provision for the flesh in its concupiscences.'],
+      ],
+    },
+  };
+  const layer = document.getElementById('card-layer');
+  const card = document.getElementById('card');
+  const cardTitle = document.getElementById('card-title');
+  const cardText = document.getElementById('card-text');
+  let opener = null;
+  function openCard(button) {
+    const data = VERSES[button.dataset.ref];
+    if (!data) return;
+    opener = button;
+    cardTitle.textContent = data.title;
+    cardText.replaceChildren(
+      ...data.verses.flatMap(([n, text], i) => {
+        const sup = document.createElement('sup');
+        sup.textContent = n + ' ';
+        return [sup, document.createTextNode(text + (i < data.verses.length - 1 ? ' ' : ''))];
+      }),
+    );
+    layer.hidden = false;
+    const r = button.getBoundingClientRect();
+    const w = card.offsetWidth;
+    const h = card.offsetHeight;
+    const above = r.top - h - 10 >= 12;
+    const top = (above ? r.top - h - 10 : r.bottom + 10) + scrollY;
+    const left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), root.clientWidth - w - 12) + scrollX;
+    card.style.top = top + 'px';
+    card.style.left = left + 'px';
+    card.style.setProperty('--origin', `${r.left + r.width / 2 - left + scrollX}px ${above ? '100%' : '0%'}`);
+    card.focus({ preventScroll: true });
+  }
+  function closeCard() {
+    if (layer.hidden) return;
+    layer.hidden = true;
+    opener?.focus({ preventScroll: true });
+  }
+  document.querySelectorAll('.ref').forEach((b) => b.addEventListener('click', () => openCard(b)));
+  document.getElementById('card-dismiss').addEventListener('click', closeCard);
+  card.addEventListener('click', closeCard);
+  addEventListener('keydown', (e) => e.key === 'Escape' && (closeCard(), setReaderCard(false)));
+  addEventListener('resize', closeCard);
+
+  // Highlight demo: the wash sweeps in when the sentence comes into view; the dots recolour it.
+  const hl = document.getElementById('hl');
+  const sweep = () => hl.classList.add('swept');
+  if (reduced || !('IntersectionObserver' in window)) sweep();
+  else {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { sweep(); io.disconnect(); }
+    }, { threshold: 0.8 });
+    io.observe(hl);
+  }
+  document.querySelectorAll('.dot').forEach((dot) =>
+    dot.addEventListener('click', () => {
+      document.querySelectorAll('.dot').forEach((d) => d.setAttribute('aria-pressed', String(d === dot)));
+      hl.style.setProperty('--wash', dot.dataset.wash);
+      if (!reduced) {
+        hl.classList.remove('swept');
+        void hl.offsetWidth;
+        requestAnimationFrame(sweep);
+      }
+    }),
+  );
+
+  // Waitlist
+  const form = document.getElementById('waitlist-form');
+  const status = document.getElementById('wl-status');
+  const submit = document.getElementById('wl-submit');
+  const email = document.getElementById('wl-email');
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.className = 'status-line';
+    const values = Object.fromEntries(new FormData(form));
+    if (!EMAIL.test(String(values.email || '').trim())) {
+      status.textContent = 'Enter your email address, like name@example.com.';
+      status.classList.add('error');
+      email.focus();
+      return;
+    }
+    submit.disabled = true;
+    status.textContent = 'Adding you to the list…';
+    try {
+      if (WAITLIST.endpoint) {
+        const body = new FormData();
+        for (const [key, field] of Object.entries(WAITLIST.fields)) body.append(field, String(values[key] || '').trim());
+        const res = await fetch(WAITLIST.endpoint, {
+          method: 'POST',
+          body,
+          mode: WAITLIST.mode || 'cors',
+          headers: WAITLIST.mode === 'no-cors' ? undefined : { Accept: 'application/json' },
+        });
+        if (WAITLIST.mode !== 'no-cors' && !res.ok) throw new Error(String(res.status));
+      } else {
+        document.getElementById('wl-preview').hidden = false;
+      }
+      const name = String(values.name || '').trim();
+      if (name) document.getElementById('wl-thanks-text').textContent = `Thank you, ${name}. You're on the list, and we'll write when it's time to take up and read.`;
+      form.hidden = true;
+      document.getElementById('wl-thanks').hidden = false;
+    } catch {
+      status.textContent = 'We couldn’t add you just now. Check your connection and try again.';
+      status.classList.add('error');
+      submit.disabled = false;
+    }
+  });
+})();
+</script>

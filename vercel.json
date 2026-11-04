@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo 'The landing page build needs no packages'",
+  "buildCommand": "node landing/build.mjs",
+  "outputDirectory": "landing/dist"
+}

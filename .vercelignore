@@ -1,0 +1,16 @@
+# Vercel hosts only the landing page: upload just what landing/build.mjs reads.
+/*
+!vercel.json
+!landing
+landing/dist
+landing/.shots
+!src
+src/*
+!src/components
+src/components/*
+!src/components/icons.tsx
+!assets
+assets/*
+!assets/fonts
+assets/fonts/*
+!assets/fonts/BookCaslon.ttf
